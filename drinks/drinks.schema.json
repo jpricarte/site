@@ -4,7 +4,11 @@
   "title": "Atlas da Coquetelaria — Carta e Grafo DAG de Drinks",
   "description": "Schema estrutural para validar perfis sensoriais, bases alcoólicas e receitas de coquetéis do mapa DAG.",
   "type": "object",
-  "required": ["profiles", "bases", "drinks"],
+  "required": [
+    "profiles",
+    "bases",
+    "drinks"
+  ],
   "additionalProperties": false,
   "properties": {
     "$schema": {
@@ -22,7 +26,10 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "desc"],
+        "required": [
+          "id",
+          "desc"
+        ],
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -43,7 +50,10 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "desc"],
+        "required": [
+          "id",
+          "desc"
+        ],
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -94,9 +104,14 @@
           "school": {
             "type": "string",
             "enum": [
-              "Clássicos Internacionais",
+              "Clássicos Europeus",
+              "Escola Americana",
+              "Escola Caribenha",
+              "Escola Mexicana",
+              "Escola Tiki",
               "Escola Brasileira / Boteco",
-              "Regional Brasil"
+              "Regional Brasil",
+              "Coquetelaria Contemporânea"
             ]
           },
           "era": {
@@ -144,7 +159,12 @@
             "minItems": 1,
             "items": {
               "type": "object",
-              "required": ["name", "amount", "unit", "scalable"],
+              "required": [
+                "name",
+                "amount",
+                "unit",
+                "scalable"
+              ],
               "additionalProperties": false,
               "properties": {
                 "name": {

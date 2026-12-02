@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas-coquetelaria.local/schemas/drinks.schema.json",
+  "title": "Atlas da Coquetelaria — Carta e Grafo DAG de Drinks",
+  "description": "Schema estrutural para validar perfis sensoriais, bases alcoólicas e receitas de coquetéis do mapa DAG.",
+  "type": "object",
+  "required": ["profiles", "bases", "drinks"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "desc"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "desc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
+        }
+      }
+    },
+    "bases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "desc"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "desc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
+        }
+      }
+    },
+    "drinks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "school",
+          "era",
+          "summary",
+          "profiles",
+          "bases",
+          "technique",
+          "glass",
+          "ice",
+          "ingredients",
+          "steps",
+          "garnish",
+          "brazilianTwist"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "school": {
+            "type": "string",
+            "enum": [
+              "Clássicos Internacionais",
+              "Escola Brasileira / Boteco",
+              "Regional Brasil"
+            ]
+          },
+          "era": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 260
+          },
+          "profiles": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "bases": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "technique": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ice": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ingredients": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["name", "amount", "unit", "scalable"],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "amount": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scalable": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "garnish": {
+            "type": "string",
+            "minLength": 1
+          },
+          "brazilianTwist": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas da Coquetelaria — Mapa DAG & Carta de Drinks</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            lounge: {
+              950: '#0b0d0c',
+              900: '#121614',
+              850: '#171c19',
+              800: '#1e2421',
+              700: '#2a332e',
+            },
+            ambercraft: {
+              400: '#f5b041',
+              500: '#d9822b',
+              600: '#b56317',
+            },
+            botanical: {
+              400: '#4ade80',
+              500: '#2e8b57',
+              600: '#1e603b',
+            },
+            cream: {
+              100: '#f7f3eb',
+              200: '#e8e0d2',
+              300: '#c7bdad',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0d0c;
+      color: #f7f3eb;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121614;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a332e;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d9822b;
+    }
+
+    .dag-edge {
+      transition: stroke 0.25s ease, stroke-opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+    .dag-node-group {
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      cursor: pointer;
+    }
+    .dag-node-rect {
+      transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .lounge-panel {
+      background: linear-gradient(145deg, rgba(23, 28, 25, 0.92), rgba(14, 18, 16, 0.96));
+      border: 1px solid rgba(217, 130, 43, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-ambercraft-500 selection:text-lounge-950">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 border-b border-lounge-700/80 bg-lounge-950/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-ambercraft-500 to-ambercraft-600 flex items-center justify-center shadow-lg shadow-ambercraft-500/20 text-lounge-950">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 22h8" />
+            <path d="M12 11v11" />
+            <path d="m19 3-7 8-7-8Z" />
+            <path d="M7.5 6h9" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-cream-100 leading-none">
+            Atlas da Coquetelaria
+          </h1>
+          <p class="text-xs text-cream-300/75 mt-1">
+            Mapa de Decisão (DAG) &amp; Carta Interativa de Receitas
+          </p>
+        </div>
+      </div>
+
+      <!-- View Switcher & Stats -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="data-source-badge" class="hidden xl:inline-flex items-center px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-lounge-850 text-cream-300 border border-lounge-700" title="Origem dos dados carregados">
+          Carregando fonte...
+        </span>
+
+        <span id="visible-count-badge" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-lounge-800 text-cream-200 border border-lounge-700">
+          22 drinks mapeados
+        </span>
+
+        <button onclick="openJsonManagerModal()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-lounge-800 hover:bg-lounge-700 text-ambercraft-400 border border-ambercraft-500/30 transition flex items-center gap-1.5" title="Exportar/Importar JSON e ver Schema">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>
+          </svg>
+          <span class="hidden sm:inline">JSON &amp; Schema</span>
+        </button>
+
+        <div class="inline-flex rounded-xl bg-lounge-850 p-1 border border-lounge-700" role="group" aria-label="Alternar visualização">
+          <button id="btn-view-dag" onclick="setViewMode('dag')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-ambercraft-500 text-lounge-950 shadow">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/>
+              <path d="M7 6h3l2 4M7 18h3l2-4M14 12h3l2-4M14 12h3l2 4"/>
+            </svg>
+            <span>Grafo DAG</span>
+          </button>
+          <button id="btn-view-list" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-cream-300 hover:text-cream-100">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Carta &amp; Cards</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+
+    <!-- FILTER & CONTROL BAR -->
+    <section class="lounge-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4" aria-label="Filtros da Carta">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-cream-300/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar drink, ingrediente (ex: cachaça, limão, gengibre)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-lounge-950/90 border border-lounge-700 text-sm text-cream-100 placeholder-cream-300/45 focus:outline-none focus:border-ambercraft-500 transition"
+          />
+        </div>
+
+        <!-- School Filter & Clear Button -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2">
+            <label for="school-select" class="text-xs font-medium text-cream-300/80 uppercase tracking-wider">Escola:</label>
+            <select id="school-select" class="rounded-xl bg-lounge-950 border border-lounge-700 px-3 py-2 text-xs sm:text-sm text-cream-100 focus:outline-none focus:border-ambercraft-500">
+              <option value="ALL">Todas as Escolas</option>
+              <option value="Clássicos Internacionais">Clássicos Internacionais</option>
+              <option value="Escola Brasileira / Boteco">Escola Brasileira / Boteco</option>
+              <option value="Regional Brasil">Regional Brasil</option>
+            </select>
+          </div>
+
+          <button
+            id="btn-clear-filters"
+            onclick="clearAllFilters()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-lounge-800 hover:bg-lounge-700 text-ambercraft-400 border border-ambercraft-500/30 transition flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+            <span>Limpar Filtros</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-select Pills: Perfis & Bases -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-lounge-700/60">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-ambercraft-400">1. Perfil Sensorial (múltipla escolha)</span>
+            <span class="text-[11px] text-cream-300/60">Interseção (E) ou destaque no DAG</span>
+          </div>
+          <div id="profile-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-botanical-400">2. Base Alcoólica</span>
+            <span class="text-[11px] text-cream-300/60">Selecione uma ou mais bases</span>
+          </div>
+          <div id="base-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE SELECTION BANNER -->
+    <div id="active-node-banner" class="hidden rounded-xl bg-ambercraft-500/15 border border-ambercraft-500/40 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-cream-100">
+        <span class="w-2 h-2 rounded-full bg-ambercraft-400 animate-pulse"></span>
+        <span id="active-node-text">Caminho destacado no grafo.</span>
+      </div>
+      <button onclick="clearLockedNode()" class="text-xs font-semibold text-ambercraft-400 hover:underline">
+        Desbloquear seleção do nó
+      </button>
+    </div>
+
+    <!-- VIEW 1: INTERACTIVE DAG GRAPH -->
+    <section id="dag-section" class="lounge-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex flex-wrap items-center gap-3 text-xs text-cream-300/80">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-ambercraft-500 inline-block"></span> Perfil
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-botanical-500 inline-block"></span> Base Alcoólica
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-cream-200 inline-block"></span> Drink (clique para ver receita)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-xs">
+          <span class="text-cream-300/60 hidden sm:inline mr-1">Arraste para mover • Scroll/Botões para zoom:</span>
+          <button onclick="adjustZoom(0.15)" class="px-2.5 py-1 rounded-lg bg-lounge-800 hover:bg-lounge-700 border border-lounge-700 text-cream-100 font-semibold" title="Aumentar Zoom">+</button>
+          <button onclick="adjustZoom(-0.15)" class="px-2.5 py-1 rounded-lg bg-lounge-800 hover:bg-lounge-700 border border-lounge-700 text-cream-100 font-semibold" title="Diminuir Zoom">−</button>
+          <button onclick="resetViewport()" class="px-2.5 py-1 rounded-lg bg-lounge-800 hover:bg-lounge-700 border border-lounge-700 text-cream-200" title="Centralizar Grafo">Resetar</button>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Container -->
+      <div id="dag-viewport" class="relative w-full h-[640px] sm:h-[720px] rounded-xl bg-lounge-950/95 border border-lounge-800 overflow-hidden select-none cursor-grab active:cursor-grabbing">
+        <svg id="dag-svg" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#222925" />
+            </pattern>
+            <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#3a453f" />
+            </marker>
+            <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f5b041" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4ade80" />
+            </marker>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#dot-grid)" />
+          <g id="dag-canvas-group"></g>
+        </svg>
+
+        <div class="absolute bottom-3 left-3 pointer-events-none bg-lounge-900/90 border border-lounge-700/80 rounded-lg px-3 py-1.5 text-[11px] text-cream-300/80 backdrop-blur">
+          Passe o cursor sobre qualquer nó para rastrear conexões • Clique em um Drink para abrir a receita completa
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2 / SYNCHRONIZED CARDS GRID -->
+    <section id="cards-section" class="flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-cream-100">Carta de Coquetéis Filtrada</h2>
+          <p class="text-xs text-cream-300/70">Sincronizada com os filtros e caminhos do mapa acima. Clique em um card para abrir a ficha técnica.</p>
+        </div>
+        <span id="cards-counter" class="text-xs font-medium text-ambercraft-400">22 receitas</span>
+      </div>
+
+      <div id="drinks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- RECIPE DRAWER / MODAL -->
+  <div id="recipe-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-drink-title">
+    <div onclick="closeRecipeModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
+
+    <div class="fixed inset-y-0 right-0 max-w-xl w-full bg-lounge-900 border-l border-lounge-700 shadow-2xl flex flex-col overflow-hidden z-10">
+      <div class="p-5 sm:p-6 border-b border-lounge-700 bg-lounge-950/70 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="modal-school-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-ambercraft-500/20 text-ambercraft-400 border border-ambercraft-500/30">
+              Escola
+            </span>
+            <span id="modal-era-text" class="text-xs text-cream-300/70">Época</span>
+          </div>
+          <h2 id="modal-drink-title" class="font-serif text-2xl sm:text-3xl font-bold text-cream-100">
+            Nome do Drink
+          </h2>
+          <p id="modal-drink-subtitle" class="text-xs sm:text-sm text-cream-300/80 mt-1">
+            Resumo sensorial
+          </p>
+        </div>
+
+        <button onclick="closeRecipeModal()" class="p-2 rounded-xl bg-lounge-800 hover:bg-lounge-700 text-cream-200 transition" aria-label="Fechar receita">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div class="flex flex-wrap gap-2" id="modal-tags-container"></div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-xl bg-lounge-850 border border-lounge-700/80">
+            <span class="block text-[10px] uppercase tracking-wider text-cream-300/60">Técnica</span>
+            <span id="modal-technique" class="text-xs sm:text-sm font-semibold text-cream-100 mt-0.5 block">Batido</span>
+          </div>
+          <div class="p-3 rounded-xl bg-lounge-850 border border-lounge-700/80">
+            <span class="block text-[10px] uppercase tracking-wider text-cream-300/60">Copo Ideal</span>
+            <span id="modal-glass" class="text-xs sm:text-sm font-semibold text-cream-100 mt-0.5 block">Copo Baixo</span>
+          </div>
+          <div class="p-3 rounded-xl bg-lounge-850 border border-lounge-700/80">
+            <span class="block text-[10px] uppercase tracking-wider text-cream-300/60">Gelo</span>
+            <span id="modal-ice" class="text-xs sm:text-sm font-semibold text-cream-100 mt-0.5 block">Cubos</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-lounge-950/80 border border-lounge-700 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-cream-300/75 mr-1">Unidade:</span>
+            <button id="unit-ml" onclick="setRecipeUnit('ml')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-ambercraft-500 text-lounge-950">ml</button>
+            <button id="unit-oz" onclick="setRecipeUnit('oz')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-lounge-800 text-cream-300 hover:text-cream-100">oz</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs text-cream-300/75 mr-1">Lote:</span>
+            <button onclick="setBatchMultiplier(1)" data-batch="1" class="batch-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-botanical-500 text-lounge-950">1x</button>
+            <button onclick="setBatchMultiplier(2)" data-batch="2" class="batch-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-lounge-800 text-cream-300 hover:text-cream-100">2x</button>
+            <button onclick="setBatchMultiplier(4)" data-batch="4" class="batch-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-lounge-800 text-cream-300 hover:text-cream-100">4x</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-serif text-lg font-bold text-cream-100 mb-3 flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-ambercraft-500 inline-block"></span>
+            Ingredientes
+          </h3>
+          <ul id="modal-ingredients" class="space-y-2"></ul>
+        </div>
+
+        <div>
+          <h3 class="font-serif text-lg font-bold text-cream-100 mb-3 flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-botanical-500 inline-block"></span>
+            Modo de Preparo
+          </h3>
+          <ol id="modal-steps" class="space-y-2.5 text-sm text-cream-200 list-decimal list-inside"></ol>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-lounge-700/80">
+          <div class="p-3.5 rounded-xl bg-lounge-850/90 border border-lounge-700">
+            <span class="text-xs font-semibold uppercase tracking-wider text-ambercraft-400 block mb-1">Guarnição / Finalização</span>
+            <p id="modal-garnish" class="text-sm text-cream-200"></p>
+          </div>
+
+          <div id="modal-twist-box" class="p-3.5 rounded-xl bg-botanical-600/15 border border-botanical-500/35">
+            <span class="text-xs font-semibold uppercase tracking-wider text-botanical-400 block mb-1">Variação ou Toque Brasileiro</span>
+            <p id="modal-twist" class="text-sm text-cream-200"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-lounge-700 bg-lounge-950/90 flex items-center justify-between gap-3">
+        <button onclick="highlightDrinkInDag()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-lounge-800 hover:bg-lounge-700 text-ambercraft-400 border border-ambercraft-500/30 transition">
+          Ver conexões deste drink no Grafo
+        </button>
+        <button onclick="copyRecipeToClipboard()" id="btn-copy-recipe" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-ambercraft-500 hover:bg-ambercraft-400 text-lounge-950 transition">
+          Copiar Receita
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-msg" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-lounge-800 border border-ambercraft-500/50 text-cream-100 text-xs sm:text-sm shadow-xl">
+    Receita copiada para a área de transferência!
+  </div>
+
+  <!-- JSON SCHEMA & IMPORT/EXPORT MANAGER MODAL -->
+  <div id="json-manager-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <div onclick="closeJsonManagerModal()" class="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
+
+    <div class="fixed inset-y-0 right-0 max-w-2xl w-full bg-lounge-900 border-l border-lounge-700 shadow-2xl flex flex-col overflow-hidden z-10">
+      <div class="p-5 sm:p-6 border-b border-lounge-700 bg-lounge-950/70 flex items-start justify-between gap-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-botanical-500/20 text-botanical-400 border border-botanical-500/30">
+            drinks.json &amp; drinks.schema.json
+          </span>
+          <h2 id="json-modal-title" class="font-serif text-xl sm:text-2xl font-bold text-cream-100 mt-2">
+            Validador, Importador &amp; Schema
+          </h2>
+          <p class="text-xs text-cream-300/75 mt-1">
+            Exporte os arquivos auxiliares, inspecione o JSON Schema ou valide/aplique novos drinks no front-end.
+          </p>
+        </div>
+
+        <button onclick="closeJsonManagerModal()" class="p-2 rounded-xl bg-lounge-800 hover:bg-lounge-700 text-cream-200 transition" aria-label="Fechar gerenciador JSON">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-lounge-850 border border-lounge-700 flex flex-col justify-between gap-2.5">
+            <div>
+              <span class="text-xs font-semibold text-ambercraft-400 block">Dados da Carta (drinks.json)</span>
+              <p class="text-[11px] text-cream-300/75">Contém perfis, bases e receitas ativas.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="downloadJsonFile('drinks.json', getCurrentDatasetObject())" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-ambercraft-500 hover:bg-ambercraft-400 text-lounge-950 transition">
+                Baixar .json
+              </button>
+              <button onclick="copyTextWithToast(JSON.stringify(getCurrentDatasetObject(), null, 2), 'drinks.json copiado!')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-lounge-800 hover:bg-lounge-700 text-cream-100 border border-lounge-700 transition">
+                Copiar
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-lounge-850 border border-lounge-700 flex flex-col justify-between gap-2.5">
+            <div>
+              <span class="text-xs font-semibold text-botanical-400 block">Especificação (drinks.schema.json)</span>
+              <p class="text-[11px] text-cream-300/75">Regras de validação para novos chats/IA.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="downloadJsonFile('drinks.schema.json', DRINKS_SCHEMA)" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-botanical-500 hover:bg-botanical-400 text-lounge-950 transition">
+                Baixar schema
+              </button>
+              <button onclick="copyTextWithToast(JSON.stringify(DRINKS_SCHEMA, null, 2), 'drinks.schema.json copiado!')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-lounge-800 hover:bg-lounge-700 text-cream-100 border border-lounge-700 transition">
+                Copiar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="inline-flex rounded-xl bg-lounge-950 p-1 border border-lounge-700">
+              <button id="tab-json-editor" onclick="switchJsonTab('editor')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-ambercraft-500 text-lounge-950">
+                Validar &amp; Importar JSON
+              </button>
+              <button id="tab-json-schema" onclick="switchJsonTab('schema')" class="px-3 py-1 rounded-lg text-xs font-semibold text-cream-300 hover:text-cream-100">
+                Ver drinks.schema.json
+              </button>
+            </div>
+            <button onclick="loadCurrentDatasetIntoEditor()" class="text-xs text-ambercraft-400 hover:underline">
+              Carregar JSON atual
+            </button>
+          </div>
+
+          <div id="pane-json-editor" class="space-y-3">
+            <textarea
+              id="json-editor-textarea"
+              rows="13"
+              spellcheck="false"
+              class="w-full rounded-xl bg-lounge-950 border border-lounge-700 p-3.5 font-mono text-xs text-cream-100 focus:outline-none focus:border-ambercraft-500 leading-relaxed"
+              placeholder="Cole aqui um objeto JSON completo (com profiles, bases e drinks) ou um array/objeto de drink(s) para validar..."
+            ></textarea>
+
+            <div id="json-validation-result" class="hidden rounded-xl p-3 text-xs border"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="validateJsonEditor(false)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-lounge-800 hover:bg-lounge-700 text-cream-100 border border-lounge-700 transition">
+                Validar contra Schema
+              </button>
+              <button onclick="validateJsonEditor(true)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-botanical-500 hover:bg-botanical-400 text-lounge-950 transition">
+                Validar e Aplicar na Carta
+              </button>
+            </div>
+          </div>
+
+          <div id="pane-json-schema" class="hidden">
+            <pre id="schema-code-pre" class="w-full max-h-[360px] overflow-auto rounded-xl bg-lounge-950 border border-lounge-700 p-3.5 font-mono text-xs text-cream-200 leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * ESTADO GLOBAL DA APLICAÇÃO
+     * ============================================================================
+     */
+    const state = {
+      selectedProfiles: new Set(),
+      selectedBases: new Set(),
+      selectedSchool: 'ALL',
+      searchQuery: '',
+      viewMode: 'dag',
+      hoveredNode: null,
+      lockedNode: null,
+      activeDrinkId: null,
+      recipeUnit: 'ml',
+      batchMultiplier: 1,
+      pan: { x: 0, y: 0 },
+      zoom: 1,
+      isDragging: false,
+      dragStart: { x: 0, y: 0 }
+    };
+
+    /**
+     * ============================================================================
+     * JSON SCHEMA EMBUTIDO (ESPELHO DE drinks.schema.json)
+     * ============================================================================
+     */
+    const DRINKS_SCHEMA = {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://atlas-coquetelaria.local/schemas/drinks.schema.json",
+      "title": "Atlas da Coquetelaria — Carta e Grafo DAG de Drinks",
+      "description": "Schema estrutural para validar perfis sensoriais, bases alcoólicas e receitas de coquetéis do mapa DAG.",
+      "type": "object",
+      "required": ["profiles", "bases", "drinks"],
+      "additionalProperties": false,
+      "properties": {
+        "$schema": { "type": "string" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "updatedAt": { "type": "string" },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "desc"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "desc": { "type": "string", "minLength": 1, "maxLength": 140 }
+            }
+          }
+        },
+        "bases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "desc"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "desc": { "type": "string", "minLength": 1, "maxLength": 140 }
+            }
+          }
+        },
+        "drinks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id", "name", "school", "era", "summary",
+              "profiles", "bases", "technique", "glass", "ice",
+              "ingredients", "steps", "garnish", "brazilianTwist"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "school": {
+                "type": "string",
+                "enum": [
+                  "Clássicos Internacionais",
+                  "Escola Brasileira / Boteco",
+                  "Regional Brasil"
+                ]
+              },
+              "era": { "type": "string", "minLength": 1, "maxLength": 90 },
+              "summary": { "type": "string", "minLength": 1, "maxLength": 260 },
+              "profiles": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "bases": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "technique": { "type": "string", "minLength": 1 },
+              "glass": { "type": "string", "minLength": 1 },
+              "ice": { "type": "string", "minLength": 1 },
+              "ingredients": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["name", "amount", "unit", "scalable"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1 },
+                    "amount": { "type": "number", "exclusiveMinimum": 0 },
+                    "unit": { "type": "string", "minLength": 1 },
+                    "scalable": { "type": "boolean" }
+                  }
+                }
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "garnish": { "type": "string", "minLength": 1 },
+              "brazilianTwist": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * FALLBACK EMBUTIDO DE DADOS (USADO SE ./drinks.json FALHAR OU VIA FILE://)
+     * ============================================================================
+     */
+    const FALLBACK_DATASET = {
+      version: "1.0.0",
+      updatedAt: "2026-12-02",
+      profiles: [
+        { id: 'Cítrico', desc: 'Acidez fresca e vibrante' },
+        { id: 'Amargo', desc: 'Botânicos, amaros e vermutes' },
+        { id: 'Herbal', desc: 'Ervas frescas, chá e folhas' },
+        { id: 'Doce', desc: 'Mel, cremes, licores e frutas doces' },
+        { id: 'Defumado', desc: 'Turfa, especiarias tostadas e fumaça' },
+        { id: 'Tropical/Frutado', desc: 'Polpas nativas e frutas exóticas' },
+        { id: 'Amadeirado', desc: 'Envelhecimento em barris e madeiras' }
+      ],
+      bases: [
+        { id: 'Whisky', desc: 'Bourbon, Rye ou Scotch' },
+        { id: 'Cachaça', desc: 'Branca ou armazenada em madeira' },
+        { id: 'Rum', desc: 'Branco, ouro ou envelhecido' },
+        { id: 'Gin', desc: 'London Dry ou botânico nacional' },
+        { id: 'Vodca', desc: 'Destilado neutro de alta pureza' },
+        { id: 'Conhaque', desc: 'Brandy / Cognac envelhecido' },
+        { id: 'Espumante/Aperitivo', desc: 'Vinhos espumantes e amaros leves' }
+      ],
+      drinks: [
+        {
+          id: 'whisky-sour',
+          name: 'Whisky Sour',
+          school: 'Clássicos Internacionais',
+          era: 'Pré-Proibição (1870)',
+          summary: 'Equilíbrio clássico entre a estrutura do bourbon, acidez cítrica e textura aveludada.',
+          profiles: ['Cítrico', 'Amadeirado'],
+          bases: ['Whisky'],
+          technique: 'Batido (Dry Shake + Gelo)',
+          glass: 'Copo Baixo (Old Fashioned)',
+          ice: 'Cubos grandes ou esfera',
+          ingredients: [
+            { name: 'Bourbon whisky', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-siciliano fresco', amount: 25, unit: 'ml', scalable: true },
+            { name: 'Xarope simples (1:1)', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Clara de ovo ou aquafaba (opcional)', amount: 15, unit: 'ml', scalable: true },
+            { name: 'Angostura bitters (finalização)', amount: 2, unit: 'gotas', scalable: false }
+          ],
+          steps: [
+            'Adicione todos os ingredientes (exceto o bitter) na coqueteleira sem gelo e bata vigorosamente por 10 segundos (dry shake) para emulsionar a espuma.',
+            'Adicione bastante gelo à coqueteleira e bata novamente por 12 segundos até gelar bem.',
+            'Faça coagem dupla para um copo baixo com gelo novo.',
+            'Pingue as gotas de Angostura sobre a espuma branca.'
+          ],
+          garnish: 'Casca de laranja expressa e cereja ao marasquino.',
+          brazilianTwist: 'Substitua o bourbon por cachaça envelhecida em carvalho ou bálsamo e use mel de abelha nativa no lugar do xarope simples.'
+        },
+        {
+          id: 'penicillin',
+          name: 'Penicillin',
+          school: 'Clássicos Internacionais',
+          era: 'Craft Cocktail (2005)',
+          summary: 'Picância de gengibre e mel cítrico coroados por uma camada aromática de whisky defumado.',
+          profiles: ['Defumado', 'Cítrico', 'Doce'],
+          bases: ['Whisky'],
+          technique: 'Batido + Float',
+          glass: 'Copo Baixo (Rocks)',
+          ice: 'Cubo grande de gelo cristalino',
+          ingredients: [
+            { name: 'Blended Scotch whisky', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-siciliano fresco', amount: 22, unit: 'ml', scalable: true },
+            { name: 'Xarope de mel com gengibre', amount: 22, unit: 'ml', scalable: true },
+            { name: 'Single Malt turfado / defumado (Islay)', amount: 7.5, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Bata o Blended Scotch, o suco de limão-siciliano e o xarope de mel e gengibre com bastante gelo por 12 segundos.',
+            'Faça coagem dupla para um copo baixo com um cubo grande de gelo.',
+            'Despeje lentamente o whisky turfado sobre as costas de uma colher bailarina para flutuar no topo do drink.'
+          ],
+          garnish: 'Lâmina de gengibre cristalizado ou casca de limão-siciliano.',
+          brazilianTwist: 'Use cachaça armazenada em amburana como base e finalize com uma borrifada de destilado defumado ou infusão de madeira tostada.'
+        },
+        {
+          id: 'manhattan',
+          name: 'Manhattan',
+          school: 'Clássicos Internacionais',
+          era: 'Pré-Proibição (1880)',
+          summary: 'Intenso, seco e especiado, unindo whisky de centeio, vermute tinto e bitters.',
+          profiles: ['Amargo', 'Amadeirado'],
+          bases: ['Whisky'],
+          technique: 'Mexido (Stirred)',
+          glass: 'Taça Coupette previamente gelada',
+          ice: 'Sem gelo no serviço (mexido com gelo)',
+          ingredients: [
+            { name: 'Rye whisky (ou Bourbon)', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Vermute tinto doce (Rosso)', amount: 30, unit: 'ml', scalable: true },
+            { name: 'Angostura bitters', amount: 2, unit: 'dashes', scalable: false }
+          ],
+          steps: [
+            'Coloque todos os ingredientes em um mixing glass cheio de gelo.',
+            'Mexa suavemente com colher bailarina por cerca de 25 a 30 segundos para atingir diluição e temperatura ideais.',
+            'Coe com strainer para uma taça coupette bem gelada.'
+          ],
+          garnish: 'Cereja ao marasquino e óleos essenciais de casca de laranja.',
+          brazilianTwist: 'Experimente com cachaça envelhecida em cabreúva ou ipê-roxo no lugar do rye whisky.'
+        },
+        {
+          id: 'old-fashioned',
+          name: 'Old Fashioned',
+          school: 'Clássicos Internacionais',
+          era: 'Era Dourada (1860)',
+          summary: 'A arquitetura primordial da coquetelaria: destilado envelhecido, açúcar, bitter e óleos cítricos.',
+          profiles: ['Amadeirado', 'Amargo', 'Doce'],
+          bases: ['Whisky', 'Cachaça'],
+          technique: 'Montado / Mexido no copo',
+          glass: 'Copo Baixo (Old Fashioned)',
+          ice: 'Cubo grande ou esfera',
+          ingredients: [
+            { name: 'Bourbon whisky (ou Cachaça em amburana)', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Xarope de açúcar demerara (2:1)', amount: 10, unit: 'ml', scalable: true },
+            { name: 'Angostura bitters', amount: 3, unit: 'dashes', scalable: false },
+            { name: 'Orange bitters', amount: 1, "unit": 'dash', scalable: false }
+          ],
+          steps: [
+            'Adicione o xarope de demerara e os bitters diretamente no copo baixo.',
+            'Acrescente metade do destilado e um cubo grande de gelo, mexendo por 10 segundos.',
+            'Complete com o restante do destilado e mexa por mais 15 segundos para integrar.'
+          ],
+          garnish: 'Twist largo de casca de laranja-baía torcido sobre o copo.',
+          brazilianTwist: 'Utilize cachaça envelhecida em bálsamo ou amburana e xarope de rapadura no lugar do açúcar demerara.'
+        },
+        {
+          id: 'caipirinha-classica',
+          name: 'Caipirinha Clássica',
+          school: 'Escola Brasileira / Boteco',
+          era: 'Matriz Caipira (Séc. XIX)',
+          summary: 'O ícone máximo do Brasil: acidez brilhante do limão-taiti equilibrada pela cachaça branca e açúcar.',
+          profiles: ['Cítrico', 'Doce'],
+          bases: ['Cachaça'],
+          technique: 'Macerado e Batido/Mexido',
+          glass: 'Copo Baixo Largo',
+          ice: 'Cubos de gelo abundantes',
+          ingredients: [
+            { name: 'Cachaça branca de alambique', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Limão-taiti fresco (sem o miolo branco)', amount: 1, unit: 'unidade', scalable: true },
+            { name: 'Açúcar refinado ou cristal fino', amount: 20, unit: 'g', scalable: true }
+          ],
+          steps: [
+            'Corte as pontas do limão-taiti, corte-o ao meio e retire a fibra branca central para evitar amargor excessivo.',
+            'Corte em gomos, coloque no copo com o açúcar e macere delicadamente apenas para extrair o suco (sem esmagar demais a casca).',
+            'Encha o copo com bastante gelo e adicione a cachaça.',
+            'Misture bem de baixo para cima com colher bailarina ou passe rapidamente na coqueteleira.'
+          ],
+          garnish: 'Rodelas ou gomo de limão-taiti.',
+          brazilianTwist: 'Receita patrimônio nacional — teste variar entre cachaça descansada em inox e jequitibá-rosa.'
+        },
+        {
+          id: 'macunaima',
+          name: 'Macunaíma',
+          school: 'Escola Brasileira / Boteco',
+          era: 'Coquetelaria Brasileira Contemporânea (2014)',
+          summary: 'Clássico moderno criado no Boca de Ouro (SP): cachaça branca, limão e um toque herbal-amargo de Fernet.',
+          profiles: ['Cítrico', 'Herbal', 'Amargo'],
+          bases: ['Cachaça'],
+          technique: 'Batido',
+          glass: 'Copo Lagoinha / Americano ou Copo Baixo',
+          ice: 'Sem gelo no serviço (batido vigorosamente)',
+          ingredients: [
+            { name: 'Cachaça branca (preferência descanso em inox)', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-taiti fresco', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Xarope simples (1:1)', amount: 15, unit: 'ml', scalable: true },
+            { name: 'Fernet-Branca', amount: 7, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Adicione a cachaça, o suco de limão-taiti, o xarope simples e o Fernet-Branca em uma coqueteleira com bastante gelo.',
+            'Bata com muita energia por cerca de 15 segundos para aerar e formar uma fina camada de espuma.',
+            'Faça coagem dupla para um copo lagoinha ou taça previamente gelada, sem gelo.'
+          ],
+          garnish: 'Sem guarnição (minimalismo clássico de balcão).',
+          brazilianTwist: 'Criado por Arnaldo Hirai em São Paulo, tornou-se referência obrigatória nas cartas brasileiras.'
+        },
+        {
+          id: 'rabo-de-galo',
+          name: 'Rabo de Galo',
+          school: 'Escola Brasileira / Boteco',
+          era: 'Clássico Paulistano (Anos 1950)',
+          summary: 'A resposta brasileira ao Negroni e Manhattan: potência amadeirada da cachaça com amargor de alcachofra e vermute.',
+          profiles: ['Amargo', 'Amadeirado', 'Herbal'],
+          bases: ['Cachaça'],
+          technique: 'Mexido (Stirred)',
+          glass: 'Copo Baixo ou Copo Americano',
+          ice: 'Cubo grande de gelo',
+          ingredients: [
+            { name: 'Cachaça armazenada (amburana, bálsamo ou carvalho)', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Vermute tinto doce', amount: 25, unit: 'ml', scalable: true },
+            { name: 'Cynar (amaro de alcachofra)', amount: 15, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Combine a cachaça, o vermute tinto e o Cynar em um mixing glass com gelo.',
+            'Mexa por 20 segundos até resfriar e integrar os sabores.',
+            'Coe para um copo baixo com um cubo grande de gelo.'
+          ],
+          garnish: 'Casca de laranja-baía ou limão-cravo torcida sobre o drink.',
+          brazilianTwist: 'Reconhecido oficialmente pela IBA (International Bartenders Association) como coquetel clássico brasileiro.'
+        },
+        {
+          id: 'caipirinha-capim-santo',
+          name: 'Caipirinha de Capim-Santo com Limão',
+          school: 'Regional Brasil',
+          era: 'Matriz Caipira / Herbal',
+          summary: 'Perfume cítrico e herbal de capim-limão fresco macerado com cachaça branca e limão-taiti.',
+          profiles: ['Herbal', 'Cítrico'],
+          bases: ['Cachaça'],
+          technique: 'Macerado e Batido',
+          glass: 'Copo Baixo',
+          ice: 'Cubos de gelo',
+          ingredients: [
+            { name: 'Cachaça branca', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Folhas frescas de capim-santo (talos e folhas)', amount: 3, unit: 'folhas', scalable: true },
+            { name: 'Limão-taiti em gomos', amount: 0.75, unit: 'unidade', scalable: true },
+            { name: 'Xarope simples (1:1)', amount: 20, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Corte as folhas de capim-santo em pedaços menores e macere suavemente no fundo da coqueteleira com o xarope simples.',
+            'Adicione os gomos de limão-taiti e pressione levemente.',
+            'Acrescente a cachaça e bastante gelo, batendo vigorosamente.',
+            'Sirva com coagem simples ou despeje todo o conteúdo no copo baixo.'
+          ],
+          garnish: 'Ponta fresca de folha de capim-santo.',
+          brazilianTwist: 'Pode ser finalizado com 30 ml de água com gás para uma versão highball mais leve.'
+        },
+        {
+          id: 'drink-erva-mate-gin',
+          name: 'Pampa Collins (Erva-Mate & Gin)',
+          school: 'Regional Brasil',
+          era: 'Escola Sulista Contemporânea',
+          summary: 'Amargor verde e tostado da erva-mate sulista harmonizado com botânicos de gin e bergamota.',
+          profiles: ['Herbal', 'Cítrico', 'Amargo'],
+          bases: ['Gin'],
+          technique: 'Batido + Completado',
+          glass: 'Copo Alto (Highball / Collins)',
+          ice: 'Cubos de gelo',
+          ingredients: [
+            { name: 'Gin nacional botânico', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Infusão concentrada fria de erva-mate', amount: 40, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-siciliano ou bergamota', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Xarope de mel ou açúcar', amount: 15, unit: 'ml', scalable: true },
+            { name: 'Água com gás para completar', amount: 50, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Prepare previamente uma infusão fria de erva-mate (10g para 100ml de água filtrada por 15 minutos, depois coe).',
+            'Bata o gin, a infusão de mate, o suco cítrico e o xarope na coqueteleira com gelo.',
+            'Coe para um copo alto com gelo novo e complete com água com gás.'
+          ],
+          garnish: 'Ramo de alecrim fresco e gomo de bergamota (mexerica).',
+          brazilianTwist: 'Inspirado no tereré e chimarrão do Sul do Brasil.'
+        },
+        {
+          id: 'cupuacu-sour',
+          name: 'Cupuaçu Sour',
+          school: 'Regional Brasil',
+          era: 'Escola Amazônica Contemporânea',
+          summary: 'Acidez exótica e perfume intenso da polpa de cupuaçu amazônico com estrutura de cachaça.',
+          profiles: ['Tropical/Frutado', 'Cítrico'],
+          bases: ['Cachaça'],
+          technique: 'Batido (Dry Shake + Gelo)',
+          glass: 'Taça Sour ou Copo Baixo',
+          ice: 'Sem gelo na taça (ou cubo único)',
+          ingredients: [
+            { name: 'Cachaça branca ou descansada em jequitibá', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Polpa de cupuaçu natural descongelada', amount: 40, unit: 'g', scalable: true },
+            { name: 'Suco de limão-taiti', amount: 10, unit: 'ml', scalable: true },
+            { name: 'Xarope simples (1:1)', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Aquafaba ou clara de ovo', amount: 15, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Bata todos os ingredientes sem gelo por 10 segundos para dissolver a polpa e criar cremosidade.',
+            'Adicione gelo e bata vigorosamente por 15 segundos.',
+            'Faça coagem dupla usando peneira fina para reter fibras da polpa.'
+          ],
+          garnish: 'Nibs de cacau amazônico ralados ou pó de priprioca.',
+          brazilianTwist: 'Pode ser preparado também com tiquira (destilado maranhense de mandioca) no lugar da cachaça.'
+        },
+        {
+          id: 'negroni',
+          name: 'Negroni',
+          school: 'Clássicos Internacionais',
+          era: 'Clássico Italiano (1919)',
+          summary: 'Proporção áurea de partes iguais: amargor vibrante, dulçor herbal do vermute e zimbro do gin.',
+          profiles: ['Amargo', 'Herbal'],
+          bases: ['Gin'],
+          technique: 'Mexido (Stirred)',
+          glass: 'Copo Baixo (Old Fashioned)',
+          ice: 'Cubo grande de gelo',
+          ingredients: [
+            { name: 'Gin London Dry', amount: 30, unit: 'ml', scalable: true },
+            { name: 'Campari', amount: 30, unit: 'ml', scalable: true },
+            { name: 'Vermute tinto doce (Rosso)', amount: 30, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Adicione os três ingredientes em um mixing glass com bastante gelo.',
+            'Mexa com colher bailarina por 20 a 25 segundos.',
+            'Coe para um copo baixo com um cubo grande de gelo.'
+          ],
+          garnish: 'Fatia ou casca de laranja-baía expressa sobre o copo.',
+          brazilianTwist: 'Use gin brasileiro infusionado com botânicos nativos (como pimenta-rosa ou pacová).'
+        },
+        {
+          id: 'aperol-spritz',
+          name: 'Aperol Spritz',
+          school: 'Clássicos Internacionais',
+          era: 'Aperitivo Veneziano (Anos 1950)',
+          summary: 'Leve, efervescente e refrescante, unindo amargor cítrico de laranja com borbulhas secas.',
+          profiles: ['Amargo', 'Cítrico', 'Tropical/Frutado'],
+          bases: ['Espumante/Aperitivo'],
+          technique: 'Montado na taça',
+          glass: 'Taça de Vinho Grande',
+          ice: 'Muito gelo em cubos',
+          ingredients: [
+            { name: 'Espumante Brut ou Prosecco', amount: 90, unit: 'ml', scalable: true },
+            { name: 'Aperol', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Água com gás', amount: 30, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Encha uma taça de vinho grande até a boca com cubos de gelo.',
+            'Despeje primeiro o espumante bem gelado.',
+            'Adicione o Aperol em movimentos circulares e finalize com a água com gás.',
+            'Misture delicadamente uma única vez de baixo para cima.'
+          ],
+          garnish: 'Meia rodela de laranja-baía fresca.',
+          brazilianTwist: 'Use espumante Brut da Serra Gaúcha e substitua parte da laranja por mexerica/bergamota.'
+        },
+        {
+          id: 'dry-martini',
+          name: 'Dry Martini',
+          school: 'Clássicos Internacionais',
+          era: 'Era Dourada / Século XX',
+          summary: 'Seco, cristalino e elegante: a expressão máxima dos botânicos do gin com vermute seco.',
+          profiles: ['Herbal', 'Amargo'],
+          bases: ['Gin'],
+          technique: 'Mexido (Stirred)',
+          glass: 'Taça Martini / Coquetel congelada',
+          ice: 'Sem gelo no serviço',
+          ingredients: [
+            { name: 'Gin London Dry', amount: 65, unit: 'ml', scalable: true },
+            { name: 'Vermute seco (Dry)', amount: 10, unit: 'ml', scalable: true },
+            { name: 'Orange bitters (opcional)', amount: 1, unit: 'dash', scalable: false }
+          ],
+          steps: [
+            'Deixe a taça Martini no freezer por 15 minutos antes do preparo.',
+            'Mexa o gin e o vermute seco em um mixing glass com gelo cristalino por 25 segundos.',
+            'Coe para a taça congelada.'
+          ],
+          garnish: 'Twist de casca de limão-siciliano ou 1 azeitona verde.',
+          brazilianTwist: 'Experimente guarnecer com um picles artesanal de maxixe ou azeitona verde do Sul.'
+        },
+        {
+          id: 'gin-basil-smash',
+          name: 'Gin Basil Smash',
+          school: 'Clássicos Internacionais',
+          era: 'Craft Cocktail (2008)',
+          summary: 'Explosão verde e aromática de manjericão fresco macerado com gin e limão-siciliano.',
+          profiles: ['Herbal', 'Cítrico'],
+          bases: ['Gin'],
+          technique: 'Macerado e Batido',
+          glass: 'Copo Baixo',
+          ice: 'Cubos de gelo',
+          ingredients: [
+            { name: 'Gin London Dry', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Folhas frescas de manjericão', amount: 12, unit: 'folhas', scalable: true },
+            { name: 'Suco de limão-siciliano fresco', amount: 25, unit: 'ml', scalable: true },
+            { name: 'Xarope simples (1:1)', amount: 20, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Coloque as folhas de manjericão e o xarope simples na coqueteleira e macere suavemente para liberar os óleos sem triturar as folhas.',
+            'Adicione o gin, o suco de limão-siciliano e bastante gelo.',
+            'Bata vigorosamente por 15 segundos para obter a cor verde vibrante.',
+            'Faça coagem dupla para um copo baixo com gelo.'
+          ],
+          garnish: 'Buquê fresco de manjericão.',
+          brazilianTwist: 'Funciona maravilhosamente com manjericão-roxo ou alfavaca brasileira.'
+        },
+        {
+          id: 'last-word',
+          name: 'Last Word',
+          school: 'Clássicos Internacionais',
+          era: 'Pré-Proibição (1915)',
+          summary: 'Quatro ingredientes em partes iguais criando uma sinfonia herbal, cítrica e levemente adocicada.',
+          profiles: ['Herbal', 'Cítrico', 'Doce'],
+          bases: ['Gin'],
+          technique: 'Batido',
+          glass: 'Taça Coupette gelada',
+          ice: 'Sem gelo no serviço',
+          ingredients: [
+            { name: 'Gin London Dry', amount: 22.5, unit: 'ml', scalable: true },
+            { name: 'Chartreuse Verde', amount: 22.5, unit: 'ml', scalable: true },
+            { name: 'Licor Maraschino', amount: 22.5, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-taiti fresco', amount: 22.5, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Adicione todos os ingredientes em uma coqueteleira com bastante gelo.',
+            'Bata vigorosamente por 12 a 15 segundos.',
+            'Faça coagem dupla para uma taça coupette previamente gelada.'
+          ],
+          garnish: 'Cereja ao marasquino no fundo da taça.',
+          brazilianTwist: "Pode ser adaptado com cachaça branca de alambique no lugar do gin (variação chamada 'Última Palavra')."
+        },
+        {
+          id: 'bees-knees',
+          name: "Bee's Knees",
+          school: 'Clássicos Internacionais',
+          era: 'Lei Seca / Prohibition (1920)',
+          summary: 'Floral, cítrico e sedoso: gin equilibrado com xarope de mel e limão-siciliano.',
+          profiles: ['Cítrico', 'Doce'],
+          bases: ['Gin'],
+          technique: 'Batido',
+          glass: 'Taça Coupette gelada',
+          ice: 'Sem gelo no serviço',
+          ingredients: [
+            { name: 'Gin London Dry ou Botânico', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-siciliano fresco', amount: 22.5, unit: 'ml', scalable: true },
+            { name: 'Xarope de mel (2 partes mel : 1 água morna)', amount: 22.5, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Combine o gin, o suco de limão-siciliano e o xarope de mel na coqueteleira com gelo.',
+            'Bata vigorosamente por 12 segundos até gelar.',
+            'Faça coagem dupla para uma taça coupette resfriada.'
+          ],
+          garnish: 'Twist fino de casca de limão-siciliano.',
+          brazilianTwist: 'Use mel de florada de laranjeira ou mel de abelha sem ferrão (jataí/uruçu) para notas florais únicas.'
+        },
+        {
+          id: 'mai-tai',
+          name: 'Mai Tai',
+          school: 'Clássicos Internacionais',
+          era: 'Cultura Tiki (1944)',
+          summary: 'Clássico Tiki complexo e amendoado: rum envelhecido, curaçau de laranja, limão e orgeat.',
+          profiles: ['Tropical/Frutado', 'Cítrico', 'Amadeirado'],
+          bases: ['Rum'],
+          technique: 'Batido',
+          glass: 'Copo Baixo / Caneca Tiki',
+          ice: 'Gelo triturado ou cubos pequenos',
+          ingredients: [
+            { name: 'Rum envelhecido (Jamaicano / Ouro)', amount: 60, unit: 'ml', scalable: true },
+            { name: 'Licor Curaçau de Laranja (Dry Curaçao)', amount: 15, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-taiti fresco', amount: 22.5, unit: 'ml', scalable: true },
+            { name: 'Xarope de amêndoas (Orgeat)', amount: 15, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Bata todos os ingredientes na coqueteleira com gelo por 12 segundos.',
+            'Despeje em um copo baixo cheio de gelo triturado ou cubos pequenos.'
+          ],
+          garnish: 'Meia casca de limão espremida (ilha) e ramo farto de hortelã fresca.',
+          brazilianTwist: 'Substitua o orgeat de amêndoas por um xarope artesanal de castanha-de-caju ou castanha-do-pará.'
+        },
+        {
+          id: 'pina-colada',
+          name: 'Piña Colada',
+          school: 'Clássicos Internacionais',
+          era: 'Cultura Tiki / Caribe (1954)',
+          summary: 'Cremosa, doce e solar: o encontro tropical entre rum branco, abacaxi maduro e coco.',
+          profiles: ['Tropical/Frutado', 'Doce'],
+          bases: ['Rum'],
+          technique: 'Batido ou Liquidificado',
+          glass: 'Taça Furacão (Hurricane) ou Copo Alto',
+          ice: 'Gelo em cubos ou triturado',
+          ingredients: [
+            { name: 'Rum branco', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Suco de abacaxi fresco', amount: 90, unit: 'ml', scalable: true },
+            { name: 'Creme de coco (ou leite de coco adoçado)', amount: 40, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-taiti (para equilíbrio)', amount: 10, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Adicione todos os ingredientes na coqueteleira com gelo (ou no liquidificador com 1 xícara de gelo).',
+            'Bata vigorosamente até obter textura cremosa e homogênea.',
+            'Sirva em taça alta.'
+          ],
+          garnish: 'Triângulo de abacaxi fresco e folha de abacaxi.',
+          brazilianTwist: 'Aproxima-se diretamente das batidas brasileiras de coco com abacaxi quando feita com cachaça branca.'
+        },
+        {
+          id: 'white-russian',
+          name: 'White Russian',
+          school: 'Clássicos Internacionais',
+          era: 'Era Disco / Anos 1970',
+          summary: 'Sobremesa líquida aveludada combinando vodca, licor de café torrado e creme de leite fresco.',
+          profiles: ['Doce'],
+          bases: ['Vodca'],
+          technique: 'Montado no copo',
+          glass: 'Copo Baixo (Old Fashioned)',
+          ice: 'Cubos de gelo',
+          ingredients: [
+            { name: 'Vodca', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Licor de café', amount: 25, unit: 'ml', scalable: true },
+            { name: 'Creme de leite fresco levemente batido', amount: 30, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Encha um copo baixo com cubos de gelo.',
+            'Adicione a vodca e o licor de café e mexa suavemente.',
+            'Despeje o creme de leite fresco lentamente sobre as costas de uma colher para criar efeito marmorizado.'
+          ],
+          garnish: 'Grãos de café torrado ou leve raspagem de noz-moscada.',
+          brazilianTwist: 'Use licor artesanal de café especial brasileiro (Cerrado Mineiro ou Mogiana).'
+        },
+        {
+          id: 'espresso-martini',
+          name: 'Espresso Martini',
+          school: 'Clássicos Internacionais',
+          era: 'Anos 1980 / Craft Cocktail',
+          summary: 'Intenso, aromático e estimulante: café espresso recém-extraído batido com vodca e licor de café.',
+          profiles: ['Doce', 'Amargo'],
+          bases: ['Vodca'],
+          technique: 'Batido vigorosamente (Hard Shake)',
+          glass: 'Taça Martini ou Coupette gelada',
+          ice: 'Sem gelo no serviço',
+          ingredients: [
+            { name: 'Vodca', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Café espresso fresco (já resfriado)', amount: 30, unit: 'ml', scalable: true },
+            { name: 'Licor de café', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Xarope simples (1:1)', amount: 10, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Extraia o café espresso e deixe esfriar por 1 minuto para não derreter excessivamente o gelo.',
+            'Adicione todos os ingredientes na coqueteleira com bastante gelo duro.',
+            'Bata com muita força por 15 segundos para formar a crema densa.',
+            'Faça coagem dupla para uma taça gelada.'
+          ],
+          garnish: '3 grãos de café torrado dispostos sobre a espuma.',
+          brazilianTwist: 'Substitua metade da vodca por cachaça envelhecida em carvalho para notas de chocolate e baunilha.'
+        },
+        {
+          id: 'sidecar',
+          name: 'Sidecar',
+          school: 'Clássicos Internacionais',
+          era: 'Lei Seca / Paris (Anos 1920)',
+          summary: 'Sofisticado e cítrico-amadeirado: conhaque, licor de laranja e limão-siciliano com borda de açúcar.',
+          profiles: ['Cítrico', 'Amadeirado'],
+          bases: ['Conhaque'],
+          technique: 'Batido',
+          glass: 'Taça Coupette com meia borda de açúcar',
+          ice: 'Sem gelo no serviço',
+          ingredients: [
+            { name: 'Conhaque (Cognac VSOP ou Brandy)', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Licor de laranja (Cointreau / Triple Sec)', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-siciliano fresco', amount: 20, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Passe uma fatia de limão na metade externa da borda de uma taça coupette e encoste em açúcar fino.',
+            'Bata o conhaque, o licor de laranja e o suco de limão-siciliano na coqueteleira com gelo por 12 segundos.',
+            'Faça coagem dupla para a taça preparada.'
+          ],
+          garnish: 'Twist fino de casca de laranja.',
+          brazilianTwist: 'Pode ser reinterpretado com cachaça extra-premium envelhecida em carvalho francês.'
+        },
+        {
+          id: 'moscow-mule-brasileira',
+          name: 'Moscow Mule à Brasileira',
+          school: 'Escola Brasileira / Boteco',
+          era: 'Releitura Brasileira (Anos 2010)',
+          summary: 'Versão consagrada nos bares brasileiros com espuma cremosa de gengibre coroando vodca e limão.',
+          profiles: ['Cítrico', 'Doce'],
+          bases: ['Vodca'],
+          technique: 'Montado + Espuma de Sifão',
+          glass: 'Caneca de Cobre ou Copo Baixo',
+          ice: 'Gelo em cubos ou triturado',
+          ingredients: [
+            { name: 'Vodca', amount: 50, unit: 'ml', scalable: true },
+            { name: 'Suco de limão-taiti fresco', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Xarope de gengibre concentrado', amount: 20, unit: 'ml', scalable: true },
+            { name: 'Água com gás', amount: 40, unit: 'ml', scalable: true },
+            { name: 'Espuma cremosa de gengibre (para finalizar)', amount: 40, unit: 'ml', scalable: true }
+          ],
+          steps: [
+            'Em uma caneca gelada com cubos de gelo, adicione a vodca, o suco de limão-taiti e o xarope de gengibre.',
+            'Misture bem com colher bailarina e adicione a água com gás.',
+            'Complete o topo da caneca com uma camada generosa de espuma de gengibre.'
+          ],
+          garnish: 'Raspas de limão-taiti ou gengibre fresco sobre a espuma.',
+          brazilianTwist: 'A adição da espuma aerada de gengibre é uma assinatura criada pela coquetelaria brasileira.'
+        }
+      ]
+    };
+
+    let PROFILES_LIST = [...FALLBACK_DATASET.profiles];
+    let BASES_LIST = [...FALLBACK_DATASET.bases];
+    let DRINKS_CATALOG = [...FALLBACK_DATASET.drinks];
+    let dataSourceLabel = 'Fallback Embutido';
+
+    /**
+     * ============================================================================
+     * CARREGAMENTO EXTERNO VIA FETCH(./drinks.json) COM FALLBACK AUTOMÁTICO
+     * ============================================================================
+     */
+    async function loadDatasetFromExternalJson() {
+      const badge = document.getElementById('data-source-badge');
+      try {
+        if (window.location.protocol === 'file:') {
+          throw new Error('Protocolo file:// detectado; utilizando fallback embutido.');
+        }
+
+        const response = await fetch('./drinks.json', { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} ao buscar ./drinks.json`);
+        }
+
+        const payload = await response.json();
+        const validation = validateDatasetAgainstSchema(payload, DRINKS_SCHEMA);
+        if (!validation.valid) {
+          throw new Error(`drinks.json inválido pelo schema: ${validation.errors.join('; ')}`);
+        }
+
+        applyValidDataset(payload, 'Externo: ./drinks.json');
+      } catch (err) {
+        console.warn('Aviso ao carregar ./drinks.json:', err.message);
+        applyValidDataset(FALLBACK_DATASET, 'Fallback Embutido (file:// ou offline)');
+      } finally {
+        if (badge) {
+          badge.textContent = dataSourceLabel;
+        }
+      }
+    }
+
+    function applyValidDataset(dataset, sourceName) {
+      PROFILES_LIST = dataset.profiles.map(p => ({ ...p }));
+      BASES_LIST = dataset.bases.map(b => ({ ...b }));
+      DRINKS_CATALOG = dataset.drinks.map(d => ({ ...d }));
+      dataSourceLabel = sourceName;
+      const badge = document.getElementById('data-source-badge');
+      if (badge) badge.textContent = dataSourceLabel;
+    }
+
+    function getCurrentDatasetObject() {
+      return {
+        $schema: './drinks.schema.json',
+        version: '1.0.0',
+        updatedAt: new Date().toISOString().slice(0, 10),
+        profiles: PROFILES_LIST,
+        bases: BASES_LIST,
+        drinks: DRINKS_CATALOG
+      };
+    }
+
+    /**
+     * ============================================================================
+     * VALIDADOR JSON SCHEMA NO FRONT-END (SEM DEPENDÊNCIAS EXTERNAS)
+     * ============================================================================
+     */
+    function validateDatasetAgainstSchema(data, schema) {
+      const errors = [];
+
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        return { valid: false, errors: ['A raiz do JSON deve ser um objeto.'] };
+      }
+
+      const allowedRootKeys = new Set(Object.keys(schema.properties || {}));
+      if (schema.additionalProperties === false) {
+        Object.keys(data).forEach(k => {
+          if (!allowedRootKeys.has(k)) errors.push(`Campo extra não permitido na raiz: "${k}".`);
+        });
+      }
+
+      (schema.required || []).forEach(reqKey => {
+        if (!(reqKey in data)) errors.push(`Campo obrigatório ausente na raiz: "${reqKey}".`);
+      });
+
+      if ('profiles' in data) {
+        if (!Array.isArray(data.profiles) || data.profiles.length < 1) {
+          errors.push('"profiles" deve ser um array não vazio.');
+        } else {
+          data.profiles.forEach((p, i) => {
+            if (!p || typeof p.id !== 'string' || !p.id.trim() || typeof p.desc !== 'string' || !p.desc.trim()) {
+              errors.push(`profiles[${i}] requer "id" e "desc" como strings não vazias.`);
+            }
+          });
+        }
+      }
+
+      if ('bases' in data) {
+        if (!Array.isArray(data.bases) || data.bases.length < 1) {
+          errors.push('"bases" deve ser um array não vazio.');
+        } else {
+          data.bases.forEach((b, i) => {
+            if (!b || typeof b.id !== 'string' || !b.id.trim() || typeof b.desc !== 'string' || !b.desc.trim()) {
+              errors.push(`bases[${i}] requer "id" e "desc" como strings não vazias.`);
+            }
+          });
+        }
+      }
+
+      const drinkSchema = schema.properties?.drinks?.items;
+      const allowedSchools = new Set(drinkSchema?.properties?.school?.enum || []);
+      const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+      if ('drinks' in data) {
+        if (!Array.isArray(data.drinks) || data.drinks.length < 1) {
+          errors.push('"drinks" deve ser um array não vazio.');
+        } else {
+          const seenIds = new Set();
+          data.drinks.forEach((d, idx) => {
+            const prefix = `drinks[${idx}] (${d?.name || d?.id || 'sem nome'})`;
+            if (!d || typeof d !== 'object' || Array.isArray(d)) {
+              errors.push(`${prefix} deve ser um objeto.`);
+              return;
+            }
+
+            const reqDrink = drinkSchema?.required || [];
+            reqDrink.forEach(rk => {
+              if (!(rk in d)) errors.push(`${prefix}: campo obrigatório "${rk}" ausente.`);
+            });
+
+            if (drinkSchema?.additionalProperties === false) {
+              const allowedDrinkKeys = new Set(Object.keys(drinkSchema.properties || {}));
+              Object.keys(d).forEach(k => {
+                if (!allowedDrinkKeys.has(k)) errors.push(`${prefix}: campo extra não permitido "${k}".`);
+              });
+            }
+
+            if (typeof d.id === 'string') {
+              if (!idPattern.test(d.id)) {
+                errors.push(`${prefix}: "id" deve usar kebab-case minúsculo (ex: "rabo-de-galo").`);
+              }
+              if (seenIds.has(d.id)) {
+                errors.push(`${prefix}: "id" duplicado "${d.id}".`);
+              }
+              seenIds.add(d.id);
+            }
+
+            if (typeof d.school === 'string' && allowedSchools.size > 0 && !allowedSchools.has(d.school)) {
+              errors.push(`${prefix}: "school" inválido ("${d.school}"). Permitidos: ${Array.from(allowedSchools).join(', ')}.`);
+            }
+
+            if (!Array.isArray(d.profiles) || d.profiles.length < 1) {
+              errors.push(`${prefix}: "profiles" deve ter ao menos 1 item.`);
+            }
+
+            if (!Array.isArray(d.bases) || d.bases.length < 1) {
+              errors.push(`${prefix}: "bases" deve ter ao menos 1 item.`);
+            }
+
+            if (!Array.isArray(d.ingredients) || d.ingredients.length < 1) {
+              errors.push(`${prefix}: "ingredients" deve ter ao menos 1 ingrediente.`);
+            } else {
+              d.ingredients.forEach((ing, j) => {
+                if (
+                  !ing ||
+                  typeof ing.name !== 'string' || !ing.name.trim() ||
+                  typeof ing.amount !== 'number' || Number.isNaN(ing.amount) || ing.amount <= 0 ||
+                  typeof ing.unit !== 'string' || !ing.unit.trim() ||
+                  typeof ing.scalable !== 'boolean'
+                ) {
+                  errors.push(`${prefix}.ingredients[${j}]: requer name (string), amount (>0 número), unit (string) e scalable (boolean).`);
+                }
+              });
+            }
+
+            if (!Array.isArray(d.steps) || d.steps.length < 1 || d.steps.some(s => typeof s !== 'string' || !s.trim())) {
+              errors.push(`${prefix}: "steps" deve ser um array de strings não vazias.`);
+            }
+          });
+        }
+      }
+
+      return { valid: errors.length === 0, errors };
+    }
+
+    /**
+     * ============================================================================
+     * GERENCIADOR DE JSON SCHEMA, VALIDAÇÃO, IMPORTAÇÃO E EXPORTAÇÃO
+     * ============================================================================
+     */
+    function openJsonManagerModal() {
+      document.getElementById('schema-code-pre').textContent = JSON.stringify(DRINKS_SCHEMA, null, 2);
+      const ta = document.getElementById('json-editor-textarea');
+      if (!ta.value.trim()) {
+        loadCurrentDatasetIntoEditor();
+      }
+      document.getElementById('json-manager-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeJsonManagerModal() {
+      document.getElementById('json-manager-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function switchJsonTab(tab) {
+      const tabEditor = document.getElementById('tab-json-editor');
+      const tabSchema = document.getElementById('tab-json-schema');
+      const paneEditor = document.getElementById('pane-json-editor');
+      const paneSchema = document.getElementById('pane-json-schema');
+
+      if (tab === 'editor') {
+        tabEditor.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-ambercraft-500 text-lounge-950';
+        tabSchema.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-cream-300 hover:text-cream-100';
+        paneEditor.classList.remove('hidden');
+        paneSchema.classList.add('hidden');
+      } else {
+        tabSchema.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-botanical-500 text-lounge-950';
+        tabEditor.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-cream-300 hover:text-cream-100';
+        paneSchema.classList.remove('hidden');
+        paneEditor.classList.add('hidden');
+      }
+    }
+
+    function loadCurrentDatasetIntoEditor() {
+      document.getElementById('json-editor-textarea').value = JSON.stringify(getCurrentDatasetObject(), null, 2);
+      const box = document.getElementById('json-validation-result');
+      box.classList.add('hidden');
+    }
+
+    function validateJsonEditor(applyChanges) {
+      const rawText = document.getElementById('json-editor-textarea').value;
+      const resultBox = document.getElementById('json-validation-result');
+      resultBox.classList.remove('hidden');
+
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        resultBox.className = 'rounded-xl p-3 text-xs border bg-red-950/50 border-red-500/40 text-red-200';
+        resultBox.innerHTML = `<strong>Erro de sintaxe JSON:</strong> ${e.message}`;
+        return;
+      }
+
+      let candidateDataset = parsed;
+      if (Array.isArray(parsed)) {
+        candidateDataset = { ...getCurrentDatasetObject(), drinks: parsed };
+      } else if (parsed && typeof parsed === 'object' && !('drinks' in parsed) && 'name' in parsed && 'ingredients' in parsed) {
+        const mergedDrinks = DRINKS_CATALOG.filter(d => d.id !== parsed.id).concat(parsed);
+        candidateDataset = { ...getCurrentDatasetObject(), drinks: mergedDrinks };
+      }
+
+      const check = validateDatasetAgainstSchema(candidateDataset, DRINKS_SCHEMA);
+      if (!check.valid) {
+        resultBox.className = 'rounded-xl p-3 text-xs border bg-red-950/50 border-red-500/40 text-red-200 space-y-1';
+        resultBox.innerHTML = `
+          <div class="font-semibold">Falha na validação contra drinks.schema.json (${check.errors.length}):</div>
+          <ul class="list-disc list-inside space-y-0.5">${check.errors.map(err => `<li>${err}</li>`).join('')}</ul>
+        `;
+        return;
+      }
+
+      if (applyChanges) {
+        applyValidDataset(candidateDataset, 'Importado / Editado no Front-end');
+        state.selectedProfiles.clear();
+        state.selectedBases.clear();
+        state.lockedNode = null;
+        updateLockedBanner();
+        renderFilterPills();
+        updateAllViews();
+
+        resultBox.className = 'rounded-xl p-3 text-xs border bg-botanical-950/60 border-botanical-500/40 text-botanical-400';
+        resultBox.innerHTML = `<strong>Válido e aplicado!</strong> ${candidateDataset.drinks.length} drinks, ${candidateDataset.profiles.length} perfis e ${candidateDataset.bases.length} bases carregados no grafo e na carta.`;
+        showToast('Carta e Grafo DAG atualizados com sucesso!');
+      } else {
+        resultBox.className = 'rounded-xl p-3 text-xs border bg-botanical-950/60 border-botanical-500/40 text-botanical-400';
+        resultBox.innerHTML = `<strong>JSON válido!</strong> Estrutura compatível com <code>drinks.schema.json</code> (${candidateDataset.drinks.length} drinks).`;
+      }
+    }
+
+    function downloadJsonFile(filename, obj) {
+      const content = JSON.stringify(obj, null, 2);
+      const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${filename} baixado!`);
+    }
+
+    function copyTextWithToast(text, toastMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMessage || 'Copiado para a área de transferência!');
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /**
+     * ============================================================================
+     * INICIALIZAÇÃO E RENDERIZAÇÃO DE CONTROLES
+     * ============================================================================
+     */
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadDatasetFromExternalJson();
+      renderFilterPills();
+      bindEvents();
+      updateAllViews();
+    });
+
+    function renderFilterPills() {
+      const profileContainer = document.getElementById('profile-pills');
+      const baseContainer = document.getElementById('base-pills');
+
+      profileContainer.innerHTML = PROFILES_LIST.map(p => {
+        const active = state.selectedProfiles.has(p.id);
+        return `
+          <button
+            onclick="toggleProfileFilter('${p.id}')"
+            class="px-3 py-1.5 rounded-full text-xs font-medium transition border ${
+              active
+                ? 'bg-ambercraft-500 text-lounge-950 border-ambercraft-400 shadow-sm shadow-ambercraft-500/30'
+                : 'bg-lounge-950/80 text-cream-200 border-lounge-700 hover:border-ambercraft-500/50'
+            }"
+            title="${p.desc}"
+          >
+            ${p.id}
+          </button>
+        `;
+      }).join('');
+
+      baseContainer.innerHTML = BASES_LIST.map(b => {
+        const active = state.selectedBases.has(b.id);
+        return `
+          <button
+            onclick="toggleBaseFilter('${b.id}')"
+            class="px-3 py-1.5 rounded-full text-xs font-medium transition border ${
+              active
+                ? 'bg-botanical-500 text-lounge-950 border-botanical-400 shadow-sm shadow-botanical-500/30 font-semibold'
+                : 'bg-lounge-950/80 text-cream-200 border-lounge-700 hover:border-botanical-500/50'
+            }"
+            title="${b.desc}"
+          >
+            ${b.id}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function bindEvents() {
+      const searchInput = document.getElementById('search-input');
+      const schoolSelect = document.getElementById('school-select');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value.trim().toLowerCase();
+        updateAllViews();
+      });
+
+      schoolSelect.addEventListener('change', (e) => {
+        state.selectedSchool = e.target.value;
+        updateAllViews();
+      });
+
+      const viewport = document.getElementById('dag-viewport');
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.dag-node-group')) return;
+        state.isDragging = true;
+        state.dragStart = { x: e.clientX - state.pan.x, y: e.clientY - state.pan.y };
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.pan.x = e.clientX - state.dragStart.x;
+        state.pan.y = e.clientY - state.dragStart.y;
+        applyDagTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        state.isDragging = false;
+      });
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.dag-node-group') || e.touches.length !== 1) return;
+        state.isDragging = true;
+        const touch = e.touches[0];
+        state.dragStart = { x: touch.clientX - state.pan.x, y: touch.clientY - state.pan.y };
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', (e) => {
+        if (!state.isDragging || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        state.pan.x = touch.clientX - state.pan.x;
+        state.pan.y = touch.clientY - state.pan.y;
+        applyDagTransform();
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', () => {
+        state.isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        adjustZoom(delta);
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeRecipeModal();
+          closeJsonManagerModal();
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * LÓGICA DE FILTRAGEM
+     * ============================================================================
+     */
+    function getFilteredDrinks() {
+      return DRINKS_CATALOG.filter(drink => {
+        if (state.selectedSchool !== 'ALL' && drink.school !== state.selectedSchool) {
+          return false;
+        }
+
+        if (state.selectedProfiles.size > 0) {
+          for (const prof of state.selectedProfiles) {
+            if (!drink.profiles.includes(prof)) return false;
+          }
+        }
+
+        if (state.selectedBases.size > 0) {
+          const hasBase = drink.bases.some(b => state.selectedBases.has(b));
+          if (!hasBase) return false;
+        }
+
+        if (state.searchQuery) {
+          const q = state.searchQuery;
+          const inName = drink.name.toLowerCase().includes(q);
+          const inSummary = drink.summary.toLowerCase().includes(q);
+          const inIngredients = drink.ingredients.some(ing => ing.name.toLowerCase().includes(q));
+          const inProfiles = drink.profiles.some(p => p.toLowerCase().includes(q));
+          const inBases = drink.bases.some(b => b.toLowerCase().includes(q));
+          if (!inName && !inSummary && !inIngredients && !inProfiles && !inBases) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+    }
+
+    function toggleProfileFilter(profileId) {
+      if (state.selectedProfiles.has(profileId)) {
+        state.selectedProfiles.delete(profileId);
+      } else {
+        state.selectedProfiles.add(profileId);
+      }
+      renderFilterPills();
+      updateAllViews();
+    }
+
+    function toggleBaseFilter(baseId) {
+      if (state.selectedBases.has(baseId)) {
+        state.selectedBases.delete(baseId);
+      } else {
+        state.selectedBases.add(baseId);
+      }
+      renderFilterPills();
+      updateAllViews();
+    }
+
+    function clearAllFilters() {
+      state.selectedProfiles.clear();
+      state.selectedBases.clear();
+      state.selectedSchool = 'ALL';
+      state.searchQuery = '';
+      state.lockedNode = null;
+      state.hoveredNode = null;
+
+      document.getElementById('search-input').value = '';
+      document.getElementById('school-select').value = 'ALL';
+      updateLockedBanner();
+      renderFilterPills();
+      updateAllViews();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const dagSec = document.getElementById('dag-section');
+      const btnDag = document.getElementById('btn-view-dag');
+      const btnList = document.getElementById('btn-view-list');
+
+      if (mode === 'dag') {
+        dagSec.classList.remove('hidden');
+        btnDag.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-ambercraft-500 text-lounge-950 shadow';
+        btnList.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-cream-300 hover:text-cream-100';
+      } else {
+        dagSec.classList.add('hidden');
+        btnList.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-ambercraft-500 text-lounge-950 shadow';
+        btnDag.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-cream-300 hover:text-cream-100';
+      }
+    }
+
+    function updateAllViews() {
+      const filteredDrinks = getFilteredDrinks();
+      document.getElementById('visible-count-badge').textContent = `${filteredDrinks.length} de ${DRINKS_CATALOG.length} drinks`;
+      document.getElementById('cards-counter').textContent = `${filteredDrinks.length} receita${filteredDrinks.length === 1 ? '' : 's'}`;
+
+      renderDagGraph(filteredDrinks);
+      renderDrinkCards(filteredDrinks);
+    }
+
+    /**
+     * ============================================================================
+     * CONSTRUÇÃO E RENDERIZAÇÃO DO GRAFO ACÍCLICO DIRECIONADO (DAG)
+     * ============================================================================
+     */
+    function renderDagGraph(filteredDrinks) {
+      const canvasGroup = document.getElementById('dag-canvas-group');
+      const filteredDrinkIds = new Set(filteredDrinks.map(d => d.id));
+
+      const activeProfilesSet = new Set();
+      const activeBasesSet = new Set();
+      filteredDrinks.forEach(d => {
+        d.profiles.forEach(p => activeProfilesSet.add(p));
+        d.bases.forEach(b => activeBasesSet.add(b));
+      });
+
+      const colX = { profile: 50, base: 430, drink: 830 };
+      const nodeDims = {
+        profile: { w: 190, h: 44 },
+        base: { w: 200, h: 44 },
+        drink: { w: 265, h: 36 }
+      };
+
+      const totalHeight = Math.max(880, DRINKS_CATALOG.length * 42 + 90);
+
+      const profileNodes = PROFILES_LIST.map((p, idx) => {
+        const spacing = (totalHeight - 120) / Math.max(1, PROFILES_LIST.length - 1);
+        return {
+          type: 'profile',
+          id: p.id,
+          label: p.id,
+          x: colX.profile,
+          y: 65 + idx * spacing,
+          w: nodeDims.profile.w,
+          h: nodeDims.profile.h,
+          matchesFilter: activeProfilesSet.has(p.id)
+        };
+      });
+
+      const baseNodes = BASES_LIST.map((b, idx) => {
+        const spacing = (totalHeight - 120) / Math.max(1, BASES_LIST.length - 1);
+        return {
+          type: 'base',
+          id: b.id,
+          label: b.id,
+          x: colX.base,
+          y: 65 + idx * spacing,
+          w: nodeDims.base.w,
+          h: nodeDims.base.h,
+          matchesFilter: activeBasesSet.has(b.id)
+        };
+      });
+
+      const drinkNodes = DRINKS_CATALOG.map((d, idx) => {
+        const spacing = (totalHeight - 90) / Math.max(1, DRINKS_CATALOG.length - 1);
+        return {
+          type: 'drink',
+          id: d.id,
+          label: d.name,
+          data: d,
+          x: colX.drink,
+          y: 45 + idx * spacing,
+          w: nodeDims.drink.w,
+          h: nodeDims.drink.h,
+          matchesFilter: filteredDrinkIds.has(d.id)
+        };
+      });
+
+      const profileMap = Object.fromEntries(profileNodes.map(n => [n.id, n]));
+      const baseMap = Object.fromEntries(baseNodes.map(n => [n.id, n]));
+      const drinkMap = Object.fromEntries(drinkNodes.map(n => [n.id, n]));
+
+      const profileBasePairs = new Map();
+      const baseDrinkEdges = [];
+      const profileDrinkEdges = [];
+
+      DRINKS_CATALOG.forEach(drink => {
+        const dNode = drinkMap[drink.id];
+        drink.bases.forEach(bId => {
+          const bNode = baseMap[bId];
+          if (bNode && dNode) {
+            baseDrinkEdges.push({
+              id: `bd-${bId}-${drink.id}`,
+              kind: 'base-drink',
+              source: bNode,
+              target: dNode,
+              drinkId: drink.id,
+              baseId: bId,
+              profiles: drink.profiles
+            });
+          }
+          drink.profiles.forEach(pId => {
+            const pairKey = `${pId}__${bId}`;
+            if (!profileBasePairs.has(pairKey)) {
+              profileBasePairs.set(pairKey, {
+                id: `pb-${pairKey}`,
+                kind: 'profile-base',
+                source: profileMap[pId],
+                target: baseMap[bId],
+                profileId: pId,
+                baseId: bId,
+                drinkIds: new Set()
+              });
+            }
+            profileBasePairs.get(pairKey).drinkIds.add(drink.id);
+          });
+        });
+
+        drink.profiles.forEach(pId => {
+          const pNode = profileMap[pId];
+          if (pNode && dNode) {
+            profileDrinkEdges.push({
+              id: `pd-${pId}-${drink.id}`,
+              kind: 'profile-drink',
+              source: pNode,
+              target: dNode,
+              profileId: pId,
+              drinkId: drink.id
+            });
+          }
+        });
+      });
+
+      const pbEdges = Array.from(profileBasePairs.values());
+      const focus = state.hoveredNode || state.lockedNode;
+
+      const hlProfiles = new Set();
+      const hlBases = new Set();
+      const hlDrinks = new Set();
+      const hlEdges = new Set();
+
+      if (focus) {
+        if (focus.type === 'profile') {
+          hlProfiles.add(focus.id);
+          DRINKS_CATALOG.forEach(d => {
+            if (d.profiles.includes(focus.id) && filteredDrinkIds.has(d.id)) {
+              hlDrinks.add(d.id);
+              d.bases.forEach(b => {
+                hlBases.add(b);
+                hlEdges.add(`pb-${focus.id}__${b}`);
+                hlEdges.add(`bd-${b}-${d.id}`);
+              });
+              hlEdges.add(`pd-${focus.id}-${d.id}`);
+            }
+          });
+        } else if (focus.type === 'base') {
+          hlBases.add(focus.id);
+          DRINKS_CATALOG.forEach(d => {
+            if (d.bases.includes(focus.id) && filteredDrinkIds.has(d.id)) {
+              hlDrinks.add(d.id);
+              hlEdges.add(`bd-${focus.id}-${d.id}`);
+              d.profiles.forEach(p => {
+                hlProfiles.add(p);
+                hlEdges.add(`pb-${p}__${focus.id}`);
+                hlEdges.add(`pd-${p}-${d.id}`);
+              });
+            }
+          });
+        } else if (focus.type === 'drink') {
+          const d = DRINKS_CATALOG.find(item => item.id === focus.id);
+          if (d) {
+            hlDrinks.add(d.id);
+            d.profiles.forEach(p => {
+              hlProfiles.add(p);
+              hlEdges.add(`pd-${p}-${d.id}`);
+            });
+            d.bases.forEach(b => {
+              hlBases.add(b);
+              hlEdges.add(`bd-${b}-${d.id}`);
+              d.profiles.forEach(p => {
+                hlEdges.add(`pb-${p}__${b}`);
+              });
+            });
+          }
+        }
+      }
+
+      let svgHtml = `
+        <g class="dag-headers">
+          <text x="${colX.profile}" y="26" fill="#f5b041" font-size="11" font-weight="700" letter-spacing="1.2">CAMADA 1 • PERFIL</text>
+          <text x="${colX.base}" y="26" fill="#4ade80" font-size="11" font-weight="700" letter-spacing="1.2">CAMADA 2 • BASE ALCOÓLICA</text>
+          <text x="${colX.drink}" y="26" fill="#e8e0d2" font-size="11" font-weight="700" letter-spacing="1.2">CAMADA 3 • DRINKS (CONVERGÊNCIA)</text>
+        </g>
+      `;
+
+      const makeCurve = (src, tgt) => {
+        const x1 = src.x + src.w;
+        const y1 = src.y + src.h / 2;
+        const x2 = tgt.x;
+        const y2 = tgt.y + tgt.h / 2;
+        const dx = (x2 - x1) * 0.5;
+        return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      };
+
+      svgHtml += `<g class="edges-profile-drink">`;
+      profileDrinkEdges.forEach(edge => {
+        const isDrinkVisible = filteredDrinkIds.has(edge.drinkId);
+        if (!isDrinkVisible) return;
+        const isHl = focus && hlEdges.has(edge.id);
+        if (!isHl) return;
+        const pathD = makeCurve(edge.source, edge.target);
+        svgHtml += `
+          <path
+            d="${pathD}"
+            fill="none"
+            stroke="#f5b041"
+            stroke-width="1.5"
+            stroke-dasharray="4 4"
+            stroke-opacity="0.7"
+            class="dag-edge"
+          />
+        `;
+      });
+      svgHtml += `</g>`;
+
+      svgHtml += `<g class="edges-profile-base">`;
+      pbEdges.forEach(edge => {
+        const hasVisibleDrink = Array.from(edge.drinkIds).some(id => filteredDrinkIds.has(id));
+        if (!hasVisibleDrink) return;
+
+        const isHl = focus && hlEdges.has(edge.id);
+        const opacity = focus ? (isHl ? 0.95 : 0.08) : 0.28;
+        const stroke = isHl ? '#f5b041' : '#58665e';
+        const width = isHl ? 2.4 : 1.25;
+        const marker = isHl ? 'url(#arrow-amber)' : 'url(#arrow-muted)';
+
+        svgHtml += `
+          <path
+            d="${makeCurve(edge.source, edge.target)}"
+            fill="none"
+            stroke="${stroke}"
+            stroke-width="${width}"
+            stroke-opacity="${opacity}"
+            marker-end="${marker}"
+            class="dag-edge"
+          />
+        `;
+      });
+      svgHtml += `</g>`;
+
+      svgHtml += `<g class="edges-base-drink">`;
+      baseDrinkEdges.forEach(edge => {
+        if (!filteredDrinkIds.has(edge.drinkId)) return;
+
+        const isHl = focus && hlEdges.has(edge.id);
+        const opacity = focus ? (isHl ? 0.95 : 0.08) : 0.3;
+        const stroke = isHl ? '#4ade80' : '#58665e';
+        const width = isHl ? 2.4 : 1.25;
+        const marker = isHl ? 'url(#arrow-green)' : 'url(#arrow-muted)';
+
+        svgHtml += `
+          <path
+            d="${makeCurve(edge.source, edge.target)}"
+            fill="none"
+            stroke="${stroke}"
+            stroke-width="${width}"
+            stroke-opacity="${opacity}"
+            marker-end="${marker}"
+            class="dag-edge"
+          />
+        `;
+      });
+      svgHtml += `</g>`;
+
+      profileNodes.forEach(node => {
+        const isDimmedByFilter = !node.matchesFilter;
+        const isDimmedByFocus = focus && !hlProfiles.has(node.id);
+        const opacity = isDimmedByFilter ? 0.2 : (isDimmedByFocus ? 0.25 : 1);
+        const isSelected = state.selectedProfiles.has(node.id) || (focus && focus.type === 'profile' && focus.id === node.id);
+
+        svgHtml += `
+          <g
+            class="dag-node-group"
+            style="opacity: ${opacity}"
+            onmouseenter="handleNodeHover('profile', '${node.id}')"
+            onmouseleave="handleNodeLeave()"
+            onclick="handleNodeClick('profile', '${node.id}')"
+          >
+            <rect
+              x="${node.x}" y="${node.y}" width="${node.w}" height="${node.h}" rx="10"
+              fill="${isSelected ? '#362614' : '#171c19'}"
+              stroke="${isSelected ? '#f5b041' : '#d9822b'}"
+              stroke-width="${isSelected ? '2.2' : '1.2'}"
+              class="dag-node-rect"
+            />
+            <circle cx="${node.x + 16}" cy="${node.y + node.h / 2}" r="4.5" fill="#f5b041" />
+            <text x="${node.x + 28}" y="${node.y + node.h / 2 + 4}" fill="#f7f3eb" font-size="12.5" font-weight="600">
+              ${node.label}
+            </text>
+          </g>
+        `;
+      });
+
+      baseNodes.forEach(node => {
+        const isDimmedByFilter = !node.matchesFilter;
+        const isDimmedByFocus = focus && !hlBases.has(node.id);
+        const opacity = isDimmedByFilter ? 0.2 : (isDimmedByFocus ? 0.25 : 1);
+        const isSelected = state.selectedBases.has(node.id) || (focus && focus.type === 'base' && focus.id === node.id);
+
+        svgHtml += `
+          <g
+            class="dag-node-group"
+            style="opacity: ${opacity}"
+            onmouseenter="handleNodeHover('base', '${node.id}')"
+            onmouseleave="handleNodeLeave()"
+            onclick="handleNodeClick('base', '${node.id}')"
+          >
+            <rect
+              x="${node.x}" y="${node.y}" width="${node.w}" height="${node.h}" rx="10"
+              fill="${isSelected ? '#142e20' : '#171c19'}"
+              stroke="${isSelected ? '#4ade80' : '#2e8b57'}"
+              stroke-width="${isSelected ? '2.2' : '1.2'}"
+              class="dag-node-rect"
+            />
+            <circle cx="${node.x + 16}" cy="${node.y + node.h / 2}" r="4.5" fill="#4ade80" />
+            <text x="${node.x + 28}" y="${node.y + node.h / 2 + 4}" fill="#f7f3eb" font-size="12.5" font-weight="600">
+              ${node.label}
+            </text>
+          </g>
+        `;
+      });
+
+      drinkNodes.forEach(node => {
+        const isDimmedByFilter = !node.matchesFilter;
+        const isDimmedByFocus = focus && !hlDrinks.has(node.id);
+        const opacity = isDimmedByFilter ? 0.16 : (isDimmedByFocus ? 0.22 : 1);
+        const isHighlighted = focus && hlDrinks.has(node.id);
+
+        const schoolColor =
+          node.data.school === 'Escola Brasileira / Boteco' ? '#f5b041' :
+          node.data.school === 'Regional Brasil' ? '#4ade80' : '#c7bdad';
+
+        svgHtml += `
+          <g
+            class="dag-node-group"
+            style="opacity: ${opacity}"
+            onmouseenter="handleNodeHover('drink', '${node.id}')"
+            onmouseleave="handleNodeLeave()"
+            onclick="openRecipeModal('${node.id}')"
+          >
+            <rect
+              x="${node.x}" y="${node.y}" width="${node.w}" height="${node.h}" rx="8"
+              fill="${isHighlighted ? '#252d28' : '#151917'}"
+              stroke="${isHighlighted ? '#f5b041' : '#35403a'}"
+              stroke-width="${isHighlighted ? '2' : '1'}"
+              class="dag-node-rect"
+            />
+            <circle cx="${node.x + 14}" cy="${node.y + node.h / 2}" r="3.5" fill="${schoolColor}" />
+            <text x="${node.x + 25}" y="${node.y + node.h / 2 + 4}" fill="#f7f3eb" font-size="12" font-weight="500">
+              ${node.label}
+            </text>
+            <text x="${node.x + node.w - 12}" y="${node.y + node.h / 2 + 3.5}" text-anchor="end" fill="#f5b041" font-size="10" opacity="0.85">
+              Receita →
+            </text>
+          </g>
+        `;
+      });
+
+      canvasGroup.innerHTML = svgHtml;
+      applyDagTransform();
+    }
+
+    function applyDagTransform() {
+      const canvasGroup = document.getElementById('dag-canvas-group');
+      if (canvasGroup) {
+        canvasGroup.setAttribute('transform', `translate(${state.pan.x}, ${state.pan.y}) scale(${state.zoom})`);
+      }
+    }
+
+    function adjustZoom(delta) {
+      state.zoom = Math.min(1.8, Math.max(0.55, +(state.zoom + delta).toFixed(2)));
+      applyDagTransform();
+    }
+
+    function resetViewport() {
+      state.pan = { x: 0, y: 0 };
+      state.zoom = 1;
+      applyDagTransform();
+    }
+
+    /**
+     * ============================================================================
+     * INTERAÇÃO COM OS NÓS DO DAG (HOVER & CLICK LOCK)
+     * ============================================================================
+     */
+    function handleNodeHover(type, id) {
+      state.hoveredNode = { type, id };
+      renderDagGraph(getFilteredDrinks());
+    }
+
+    function handleNodeLeave() {
+      state.hoveredNode = null;
+      renderDagGraph(getFilteredDrinks());
+    }
+
+    function handleNodeClick(type, id) {
+      if (state.lockedNode && state.lockedNode.type === type && state.lockedNode.id === id) {
+        state.lockedNode = null;
+      } else {
+        state.lockedNode = { type, id };
+      }
+      updateLockedBanner();
+      renderDagGraph(getFilteredDrinks());
+    }
+
+    function clearLockedNode() {
+      state.lockedNode = null;
+      state.hoveredNode = null;
+      updateLockedBanner();
+      renderDagGraph(getFilteredDrinks());
+    }
+
+    function updateLockedBanner() {
+      const banner = document.getElementById('active-node-banner');
+      const text = document.getElementById('active-node-text');
+      if (!state.lockedNode) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const typeLabel =
+        state.lockedNode.type === 'profile' ? 'Perfil Sensorial' :
+        state.lockedNode.type === 'base' ? 'Base Alcoólica' : 'Coquetel';
+      const labelName =
+        state.lockedNode.type === 'drink'
+          ? (DRINKS_CATALOG.find(d => d.id === state.lockedNode.id)?.name || state.lockedNode.id)
+          : state.lockedNode.id;
+      text.innerHTML = `Caminho travado em <strong>${typeLabel}: ${labelName}</strong>.`;
+    }
+
+    /**
+     * ============================================================================
+     * RENDERIZAÇÃO DOS CARDS SINCRONIZADOS DA CARTA
+     * ============================================================================
+     */
+    function renderDrinkCards(drinks) {
+      const grid = document.getElementById('drinks-grid');
+
+      if (drinks.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full lounge-panel rounded-2xl p-8 text-center">
+            <p class="font-serif text-lg text-cream-100 mb-1">Nenhum drink encontrado com essa combinação.</p>
+            <p class="text-xs text-cream-300/75 mb-4">Tente remover um dos perfis selecionados ou limpar os filtros.</p>
+            <button onclick="clearAllFilters()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-ambercraft-500 text-lounge-950">
+              Restaurar todos os drinks
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = drinks.map(drink => {
+        const profileBadges = drink.profiles.map(p =>
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-ambercraft-500/15 text-ambercraft-400 border border-ambercraft-500/25">${p}</span>`
+        ).join('');
+
+        const baseBadges = drink.bases.map(b =>
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-botanical-500/15 text-botanical-400 border border-botanical-500/25">${b}</span>`
+        ).join('');
+
+        const previewIngredients = drink.ingredients.slice(0, 3).map(i => i.name).join(' • ');
+
+        return `
+          <article
+            onclick="openRecipeModal('${drink.id}')"
+            class="group lounge-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 cursor-pointer hover:border-ambercraft-500/60 hover:-translate-y-0.5 transition duration-200"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-cream-300/65">
+                  ${drink.school}
+                </span>
+                <span class="text-[11px] text-ambercraft-400 opacity-80 group-hover:opacity-100 font-medium">
+                  Ver receita →
+                </span>
+              </div>
+
+              <h3 class="font-serif text-lg font-bold text-cream-100 group-hover:text-ambercraft-400 transition">
+                ${drink.name}
+              </h3>
+              <p class="text-xs text-cream-300/80 mt-1 line-clamp-2">
+                ${drink.summary}
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-1.5">
+                ${baseBadges}
+                ${profileBadges}
+              </div>
+
+              <div class="pt-2.5 border-t border-lounge-700/70 text-[11px] text-cream-300/65 truncate">
+                ${previewIngredients}${drink.ingredients.length > 3 ? '...' : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * ============================================================================
+     * MODAL DE RECEITA COMPLETA (CONVERSÃO ML/OZ & LOTE 1X/2X/4X)
+     * ============================================================================
+     */
+    function openRecipeModal(drinkId) {
+      const drink = DRINKS_CATALOG.find(d => d.id === drinkId);
+      if (!drink) return;
+
+      state.activeDrinkId = drinkId;
+      document.getElementById('modal-school-badge').textContent = drink.school;
+      document.getElementById('modal-era-text').textContent = drink.era;
+      document.getElementById('modal-drink-title').textContent = drink.name;
+      document.getElementById('modal-drink-subtitle').textContent = drink.summary;
+
+      document.getElementById('modal-technique').textContent = drink.technique;
+      document.getElementById('modal-glass').textContent = drink.glass;
+      document.getElementById('modal-ice').textContent = drink.ice;
+
+      const tagsEl = document.getElementById('modal-tags-container');
+      tagsEl.innerHTML = [
+        ...drink.bases.map(b => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-botanical-500/20 text-botanical-400 border border-botanical-500/35">Base: ${b}</span>`),
+        ...drink.profiles.map(p => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-ambercraft-500/20 text-ambercraft-400 border border-ambercraft-500/35">Perfil: ${p}</span>`)
+      ].join('');
+
+      const stepsEl = document.getElementById('modal-steps');
+      stepsEl.innerHTML = drink.steps.map(step => `<li class="leading-relaxed">${step}</li>`).join('');
+
+      document.getElementById('modal-garnish').textContent = drink.garnish;
+      document.getElementById('modal-twist').textContent = drink.brazilianTwist;
+
+      renderModalIngredients();
+      document.getElementById('recipe-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeRecipeModal() {
+      document.getElementById('recipe-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function setRecipeUnit(unit) {
+      state.recipeUnit = unit;
+      const btnMl = document.getElementById('unit-ml');
+      const btnOz = document.getElementById('unit-oz');
+      if (unit === 'ml') {
+        btnMl.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-ambercraft-500 text-lounge-950';
+        btnOz.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-lounge-800 text-cream-300 hover:text-cream-100';
+      } else {
+        btnOz.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-ambercraft-500 text-lounge-950';
+        btnMl.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-lounge-800 text-cream-300 hover:text-cream-100';
+      }
+      renderModalIngredients();
+    }
+
+    function setBatchMultiplier(mult) {
+      state.batchMultiplier = mult;
+      document.querySelectorAll('.batch-btn').forEach(btn => {
+        const val = Number(btn.getAttribute('data-batch'));
+        if (val === mult) {
+          btn.className = 'batch-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-botanical-500 text-lounge-950';
+        } else {
+          btn.className = 'batch-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-lounge-800 text-cream-300 hover:text-cream-100';
+        }
+      });
+      renderModalIngredients();
+    }
+
+    function formatAmount(ing) {
+      const mult = state.batchMultiplier;
+      if (ing.unit === 'ml') {
+        const totalMl = ing.amount * mult;
+        if (state.recipeUnit === 'oz') {
+          const oz = (totalMl / 30).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+          return `${oz} oz`;
+        }
+        return `${totalMl} ml`;
+      }
+      const scaled = ing.amount * mult;
+      return `${scaled} ${ing.unit}`;
+    }
+
+    function renderModalIngredients() {
+      const drink = DRINKS_CATALOG.find(d => d.id === state.activeDrinkId);
+      if (!drink) return;
+
+      const listEl = document.getElementById('modal-ingredients');
+      listEl.innerHTML = drink.ingredients.map(ing => `
+        <li class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-lounge-850 border border-lounge-700/70 text-sm">
+          <span class="text-cream-100">${ing.name}</span>
+          <span class="font-semibold text-ambercraft-400 tabular-nums ml-3 whitespace-nowrap">${formatAmount(ing)}</span>
+        </li>
+      `).join('');
+    }
+
+    function highlightDrinkInDag() {
+      if (!state.activeDrinkId) return;
+      const drinkId = state.activeDrinkId;
+      closeRecipeModal();
+      setViewMode('dag');
+      state.lockedNode = { type: 'drink', id: drinkId };
+      updateLockedBanner();
+      renderDagGraph(getFilteredDrinks());
+      document.getElementById('dag-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyRecipeToClipboard() {
+      const drink = DRINKS_CATALOG.find(d => d.id === state.activeDrinkId);
+      if (!drink) return;
+
+      const lines = [
+        `${drink.name.toUpperCase()} (${drink.school})`,
+        `Perfil: ${drink.profiles.join(', ')} | Base: ${drink.bases.join(', ')}`,
+        `Técnica: ${drink.technique} | Copo: ${drink.glass}`,
+        ``,
+        `INGREDIENTES (${state.batchMultiplier}x):`,
+        ...drink.ingredients.map(i => `- ${formatAmount(i)} de ${i.name}`),
+        ``,
+        `PREPARO:`,
+        ...drink.steps.map((s, idx) => `${idx + 1}. ${s}`),
+        ``,
+        `Guarnição: ${drink.garnish}`
+      ].join('\n');
+
+      copyTextWithToast(lines, 'Receita copiada para a área de transferência!');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-msg');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>

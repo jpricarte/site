@@ -1,0 +1,617 @@
+{
+  "$schema": "./drinks.schema.json",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-02",
+  "profiles": [
+    {
+      "id": "Cítrico",
+      "desc": "Acidez fresca e vibrante"
+    },
+    {
+      "id": "Amargo",
+      "desc": "Botânicos, amaros e vermutes"
+    },
+    {
+      "id": "Herbal",
+      "desc": "Ervas frescas, chá e folhas"
+    },
+    {
+      "id": "Doce",
+      "desc": "Mel, cremes, licores e frutas doces"
+    },
+    {
+      "id": "Defumado",
+      "desc": "Turfa, especiarias tostadas e fumaça"
+    },
+    {
+      "id": "Tropical/Frutado",
+      "desc": "Polpas nativas e frutas exóticas"
+    },
+    {
+      "id": "Amadeirado",
+      "desc": "Envelhecimento em barris e madeiras"
+    }
+  ],
+  "bases": [
+    {
+      "id": "Whisky",
+      "desc": "Bourbon, Rye ou Scotch"
+    },
+    {
+      "id": "Cachaça",
+      "desc": "Branca ou armazenada em madeira"
+    },
+    {
+      "id": "Rum",
+      "desc": "Branco, ouro ou envelhecido"
+    },
+    {
+      "id": "Gin",
+      "desc": "London Dry ou botânico nacional"
+    },
+    {
+      "id": "Vodca",
+      "desc": "Destilado neutro de alta pureza"
+    },
+    {
+      "id": "Conhaque",
+      "desc": "Brandy / Cognac envelhecido"
+    },
+    {
+      "id": "Espumante/Aperitivo",
+      "desc": "Vinhos espumantes e amaros leves"
+    }
+  ],
+  "drinks": [
+    {
+      "id": "whisky-sour",
+      "name": "Whisky Sour",
+      "school": "Clássicos Internacionais",
+      "era": "Pré-Proibição (1870)",
+      "summary": "Equilíbrio clássico entre a estrutura do bourbon, acidez cítrica e textura aveludada.",
+      "profiles": ["Cítrico", "Amadeirado"],
+      "bases": ["Whisky"],
+      "technique": "Batido (Dry Shake + Gelo)",
+      "glass": "Copo Baixo (Old Fashioned)",
+      "ice": "Cubos grandes ou esfera",
+      "ingredients": [
+        { "name": "Bourbon whisky", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-siciliano fresco", "amount": 25, "unit": "ml", "scalable": true },
+        { "name": "Xarope simples (1:1)", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Clara de ovo ou aquafaba (opcional)", "amount": 15, "unit": "ml", "scalable": true },
+        { "name": "Angostura bitters (finalização)", "amount": 2, "unit": "gotas", "scalable": false }
+      ],
+      "steps": [
+        "Adicione todos os ingredientes (exceto o bitter) na coqueteleira sem gelo e bata vigorosamente por 10 segundos (dry shake) para emulsionar a espuma.",
+        "Adicione bastante gelo à coqueteleira e bata novamente por 12 segundos até gelar bem.",
+        "Faça coagem dupla para um copo baixo com gelo novo.",
+        "Pingue as gotas de Angostura sobre a espuma branca."
+      ],
+      "garnish": "Casca de laranja expressa e cereja ao marasquino.",
+      "brazilianTwist": "Substitua o bourbon por cachaça envelhecida em carvalho ou bálsamo e use mel de abelha nativa no lugar do xarope simples."
+    },
+    {
+      "id": "penicillin",
+      "name": "Penicillin",
+      "school": "Clássicos Internacionais",
+      "era": "Craft Cocktail (2005)",
+      "summary": "Picância de gengibre e mel cítrico coroados por uma camada aromática de whisky defumado.",
+      "profiles": ["Defumado", "Cítrico", "Doce"],
+      "bases": ["Whisky"],
+      "technique": "Batido + Float",
+      "glass": "Copo Baixo (Rocks)",
+      "ice": "Cubo grande de gelo cristalino",
+      "ingredients": [
+        { "name": "Blended Scotch whisky", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-siciliano fresco", "amount": 22, "unit": "ml", "scalable": true },
+        { "name": "Xarope de mel com gengibre", "amount": 22, "unit": "ml", "scalable": true },
+        { "name": "Single Malt turfado / defumado (Islay)", "amount": 7.5, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Bata o Blended Scotch, o suco de limão-siciliano e o xarope de mel e gengibre com bastante gelo por 12 segundos.",
+        "Faça coagem dupla para um copo baixo com um cubo grande de gelo.",
+        "Despeje lentamente o whisky turfado sobre as costas de uma colher bailarina para flutuar no topo do drink."
+      ],
+      "garnish": "Lâmina de gengibre cristalizado ou casca de limão-siciliano.",
+      "brazilianTwist": "Use cachaça armazenada em amburana como base e finalize com uma borrifada de destilado defumado ou infusão de madeira tostada."
+    },
+    {
+      "id": "manhattan",
+      "name": "Manhattan",
+      "school": "Clássicos Internacionais",
+      "era": "Pré-Proibição (1880)",
+      "summary": "Intenso, seco e especiado, unindo whisky de centeio, vermute tinto e bitters.",
+      "profiles": ["Amargo", "Amadeirado"],
+      "bases": ["Whisky"],
+      "technique": "Mexido (Stirred)",
+      "glass": "Taça Coupette previamente gelada",
+      "ice": "Sem gelo no serviço (mexido com gelo)",
+      "ingredients": [
+        { "name": "Rye whisky (ou Bourbon)", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Vermute tinto doce (Rosso)", "amount": 30, "unit": "ml", "scalable": true },
+        { "name": "Angostura bitters", "amount": 2, "unit": "dashes", "scalable": false }
+      ],
+      "steps": [
+        "Coloque todos os ingredientes em um mixing glass cheio de gelo.",
+        "Mexa suavemente com colher bailarina por cerca de 25 a 30 segundos para atingir diluição e temperatura ideais.",
+        "Coe com strainer para uma taça coupette bem gelada."
+      ],
+      "garnish": "Cereja ao marasquino e óleos essenciais de casca de laranja.",
+      "brazilianTwist": "Experimente com cachaça envelhecida em cabreúva ou ipê-roxo no lugar do rye whisky."
+    },
+    {
+      "id": "old-fashioned",
+      "name": "Old Fashioned",
+      "school": "Clássicos Internacionais",
+      "era": "Era Dourada (1860)",
+      "summary": "A arquitetura primordial da coquetelaria: destilado envelhecido, açúcar, bitter e óleos cítricos.",
+      "profiles": ["Amadeirado", "Amargo", "Doce"],
+      "bases": ["Whisky", "Cachaça"],
+      "technique": "Montado / Mexido no copo",
+      "glass": "Copo Baixo (Old Fashioned)",
+      "ice": "Cubo grande ou esfera",
+      "ingredients": [
+        { "name": "Bourbon whisky (ou Cachaça em amburana)", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Xarope de açúcar demerara (2:1)", "amount": 10, "unit": "ml", "scalable": true },
+        { "name": "Angostura bitters", "amount": 3, "unit": "dashes", "scalable": false },
+        { "name": "Orange bitters", "amount": 1, "unit": "dash", "scalable": false }
+      ],
+      "steps": [
+        "Adicione o xarope de demerara e os bitters diretamente no copo baixo.",
+        "Acrescente metade do destilado e um cubo grande de gelo, mexendo por 10 segundos.",
+        "Complete com o restante do destilado e mexa por mais 15 segundos para integrar."
+      ],
+      "garnish": "Twist largo de casca de laranja-baía torcido sobre o copo.",
+      "brazilianTwist": "Utilize cachaça envelhecida em bálsamo ou amburana e xarope de rapadura no lugar do açúcar demerara."
+    },
+    {
+      "id": "caipirinha-classica",
+      "name": "Caipirinha Clássica",
+      "school": "Escola Brasileira / Boteco",
+      "era": "Matriz Caipira (Séc. XIX)",
+      "summary": "O ícone máximo do Brasil: acidez brilhante do limão-taiti equilibrada pela cachaça branca e açúcar.",
+      "profiles": ["Cítrico", "Doce"],
+      "bases": ["Cachaça"],
+      "technique": "Macerado e Batido/Mexido",
+      "glass": "Copo Baixo Largo",
+      "ice": "Cubos de gelo abundantes",
+      "ingredients": [
+        { "name": "Cachaça branca de alambique", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Limão-taiti fresco (sem o miolo branco)", "amount": 1, "unit": "unidade", "scalable": true },
+        { "name": "Açúcar refinado ou cristal fino", "amount": 20, "unit": "g", "scalable": true }
+      ],
+      "steps": [
+        "Corte as pontas do limão-taiti, corte-o ao meio e retire a fibra branca central para evitar amargor excessivo.",
+        "Corte em gomos, coloque no copo com o açúcar e macere delicadamente apenas para extrair o suco (sem esmagar demais a casca).",
+        "Encha o copo com bastante gelo e adicione a cachaça.",
+        "Misture bem de baixo para cima com colher bailarina ou passe rapidamente na coqueteleira."
+      ],
+      "garnish": "Rodelas ou gomo de limão-taiti.",
+      "brazilianTwist": "Receita patrimônio nacional — teste variar entre cachaça descansada em inox e jequitibá-rosa."
+    },
+    {
+      "id": "macunaima",
+      "name": "Macunaíma",
+      "school": "Escola Brasileira / Boteco",
+      "era": "Coquetelaria Brasileira Contemporânea (2014)",
+      "summary": "Clássico moderno criado no Boca de Ouro (SP): cachaça branca, limão e um toque herbal-amargo de Fernet.",
+      "profiles": ["Cítrico", "Herbal", "Amargo"],
+      "bases": ["Cachaça"],
+      "technique": "Batido",
+      "glass": "Copo Lagoinha / Americano ou Copo Baixo",
+      "ice": "Sem gelo no serviço (batido vigorosamente)",
+      "ingredients": [
+        { "name": "Cachaça branca (preferência descanso em inox)", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-taiti fresco", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Xarope simples (1:1)", "amount": 15, "unit": "ml", "scalable": true },
+        { "name": "Fernet-Branca", "amount": 7, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Adicione a cachaça, o suco de limão-taiti, o xarope simples e o Fernet-Branca em uma coqueteleira com bastante gelo.",
+        "Bata com muita energia por cerca de 15 segundos para aerar e formar uma fina camada de espuma.",
+        "Faça coagem dupla para um copo lagoinha ou taça previamente gelada, sem gelo."
+      ],
+      "garnish": "Sem guarnição (minimalismo clássico de balcão).",
+      "brazilianTwist": "Criado por Arnaldo Hirai em São Paulo, tornou-se referência obrigatória nas cartas brasileiras."
+    },
+    {
+      "id": "rabo-de-galo",
+      "name": "Rabo de Galo",
+      "school": "Escola Brasileira / Boteco",
+      "era": "Clássico Paulistano (Anos 1950)",
+      "summary": "A resposta brasileira ao Negroni e Manhattan: potência amadeirada da cachaça com amargor de alcachofra e vermute.",
+      "profiles": ["Amargo", "Amadeirado", "Herbal"],
+      "bases": ["Cachaça"],
+      "technique": "Mexido (Stirred)",
+      "glass": "Copo Baixo ou Copo Americano",
+      "ice": "Cubo grande de gelo",
+      "ingredients": [
+        { "name": "Cachaça armazenada (amburana, bálsamo ou carvalho)", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Vermute tinto doce", "amount": 25, "unit": "ml", "scalable": true },
+        { "name": "Cynar (amaro de alcachofra)", "amount": 15, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Combine a cachaça, o vermute tinto e o Cynar em um mixing glass com gelo.",
+        "Mexa por 20 segundos até resfriar e integrar os sabores.",
+        "Coe para um copo baixo com um cubo grande de gelo."
+      ],
+      "garnish": "Casca de laranja-baía ou limão-cravo torcida sobre o drink.",
+      "brazilianTwist": "Reconhecido oficialmente pela IBA (International Bartenders Association) como coquetel clássico brasileiro."
+    },
+    {
+      "id": "caipirinha-capim-santo",
+      "name": "Caipirinha de Capim-Santo com Limão",
+      "school": "Regional Brasil",
+      "era": "Matriz Caipira / Herbal",
+      "summary": "Perfume cítrico e herbal de capim-limão fresco macerado com cachaça branca e limão-taiti.",
+      "profiles": ["Herbal", "Cítrico"],
+      "bases": ["Cachaça"],
+      "technique": "Macerado e Batido",
+      "glass": "Copo Baixo",
+      "ice": "Cubos de gelo",
+      "ingredients": [
+        { "name": "Cachaça branca", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Folhas frescas de capim-santo (talos e folhas)", "amount": 3, "unit": "folhas", "scalable": true },
+        { "name": "Limão-taiti em gomos", "amount": 0.75, "unit": "unidade", "scalable": true },
+        { "name": "Xarope simples (1:1)", "amount": 20, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Corte as folhas de capim-santo em pedaços menores e macere suavemente no fundo da coqueteleira com o xarope simples.",
+        "Adicione os gomos de limão-taiti e pressione levemente.",
+        "Acrescente a cachaça e bastante gelo, batendo vigorosamente.",
+        "Sirva com coagem simples ou despeje todo o conteúdo no copo baixo."
+      ],
+      "garnish": "Ponta fresca de folha de capim-santo.",
+      "brazilianTwist": "Pode ser finalizado com 30 ml de água com gás para uma versão highball mais leve."
+    },
+    {
+      "id": "drink-erva-mate-gin",
+      "name": "Pampa Collins (Erva-Mate & Gin)",
+      "school": "Regional Brasil",
+      "era": "Escola Sulista Contemporânea",
+      "summary": "Amargor verde e tostado da erva-mate sulista harmonizado com botânicos de gin e bergamota.",
+      "profiles": ["Herbal", "Cítrico", "Amargo"],
+      "bases": ["Gin"],
+      "technique": "Batido + Completado",
+      "glass": "Copo Alto (Highball / Collins)",
+      "ice": "Cubos de gelo",
+      "ingredients": [
+        { "name": "Gin nacional botânico", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Infusão concentrada fria de erva-mate", "amount": 40, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-siciliano ou bergamota", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Xarope de mel ou açúcar", "amount": 15, "unit": "ml", "scalable": true },
+        { "name": "Água com gás para completar", "amount": 50, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Prepare previamente uma infusão fria de erva-mate (10g para 100ml de água filtrada por 15 minutos, depois coe).",
+        "Bata o gin, a infusão de mate, o suco cítrico e o xarope na coqueteleira com gelo.",
+        "Coe para um copo alto com gelo novo e complete com água com gás."
+      ],
+      "garnish": "Ramo de alecrim fresco e gomo de bergamota (mexerica).",
+      "brazilianTwist": "Inspirado no tereré e chimarrão do Sul do Brasil."
+    },
+    {
+      "id": "cupuacu-sour",
+      "name": "Cupuaçu Sour",
+      "school": "Regional Brasil",
+      "era": "Escola Amazônica Contemporânea",
+      "summary": "Acidez exótica e perfume intenso da polpa de cupuaçu amazônico com estrutura de cachaça.",
+      "profiles": ["Tropical/Frutado", "Cítrico"],
+      "bases": ["Cachaça"],
+      "technique": "Batido (Dry Shake + Gelo)",
+      "glass": "Taça Sour ou Copo Baixo",
+      "ice": "Sem gelo na taça (ou cubo único)",
+      "ingredients": [
+        { "name": "Cachaça branca ou descansada em jequitibá", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Polpa de cupuaçu natural descongelada", "amount": 40, "unit": "g", "scalable": true },
+        { "name": "Suco de limão-taiti", "amount": 10, "unit": "ml", "scalable": true },
+        { "name": "Xarope simples (1:1)", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Aquafaba ou clara de ovo", "amount": 15, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Bata todos os ingredientes sem gelo por 10 segundos para dissolver a polpa e criar cremosidade.",
+        "Adicione gelo e bata vigorosamente por 15 segundos.",
+        "Faça coagem dupla usando peneira fina para reter fibras da polpa."
+      ],
+      "garnish": "Nibs de cacau amazônico ralados ou pó de priprioca.",
+      "brazilianTwist": "Pode ser preparado também com tiquira (destilado maranhense de mandioca) no lugar da cachaça."
+    },
+    {
+      "id": "negroni",
+      "name": "Negroni",
+      "school": "Clássicos Internacionais",
+      "era": "Clássico Italiano (1919)",
+      "summary": "Proporção áurea de partes iguais: amargor vibrante, dulçor herbal do vermute e zimbro do gin.",
+      "profiles": ["Amargo", "Herbal"],
+      "bases": ["Gin"],
+      "technique": "Mexido (Stirred)",
+      "glass": "Copo Baixo (Old Fashioned)",
+      "ice": "Cubo grande de gelo",
+      "ingredients": [
+        { "name": "Gin London Dry", "amount": 30, "unit": "ml", "scalable": true },
+        { "name": "Campari", "amount": 30, "unit": "ml", "scalable": true },
+        { "name": "Vermute tinto doce (Rosso)", "amount": 30, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Adicione os três ingredientes em um mixing glass com bastante gelo.",
+        "Mexa com colher bailarina por 20 a 25 segundos.",
+        "Coe para um copo baixo com um cubo grande de gelo."
+      ],
+      "garnish": "Fatia ou casca de laranja-baía expressa sobre o copo.",
+      "brazilianTwist": "Use gin brasileiro infusionado com botânicos nativos (como pimenta-rosa ou pacová)."
+    },
+    {
+      "id": "aperol-spritz",
+      "name": "Aperol Spritz",
+      "school": "Clássicos Internacionais",
+      "era": "Aperitivo Veneziano (Anos 1950)",
+      "summary": "Leve, efervescente e refrescante, unindo amargor cítrico de laranja com borbulhas secas.",
+      "profiles": ["Amargo", "Cítrico", "Tropical/Frutado"],
+      "bases": ["Espumante/Aperitivo"],
+      "technique": "Montado na taça",
+      "glass": "Taça de Vinho Grande",
+      "ice": "Muito gelo em cubos",
+      "ingredients": [
+        { "name": "Espumante Brut ou Prosecco", "amount": 90, "unit": "ml", "scalable": true },
+        { "name": "Aperol", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Água com gás", "amount": 30, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Encha uma taça de vinho grande até a boca com cubos de gelo.",
+        "Despeje primeiro o espumante bem gelado.",
+        "Adicione o Aperol em movimentos circulares e finalize com a água com gás.",
+        "Misture delicadamente uma única vez de baixo para cima."
+      ],
+      "garnish": "Meia rodela de laranja-baía fresca.",
+      "brazilianTwist": "Use espumante Brut da Serra Gaúcha e substitua parte da laranja por mexerica/bergamota."
+    },
+    {
+      "id": "dry-martini",
+      "name": "Dry Martini",
+      "school": "Clássicos Internacionais",
+      "era": "Era Dourada / Século XX",
+      "summary": "Seco, cristalino e elegante: a expressão máxima dos botânicos do gin com vermute seco.",
+      "profiles": ["Herbal", "Amargo"],
+      "bases": ["Gin"],
+      "technique": "Mexido (Stirred)",
+      "glass": "Taça Martini / Coquetel congelada",
+      "ice": "Sem gelo no serviço",
+      "ingredients": [
+        { "name": "Gin London Dry", "amount": 65, "unit": "ml", "scalable": true },
+        { "name": "Vermute seco (Dry)", "amount": 10, "unit": "ml", "scalable": true },
+        { "name": "Orange bitters (opcional)", "amount": 1, "unit": "dash", "scalable": false }
+      ],
+      "steps": [
+        "Deixe a taça Martini no freezer por 15 minutos antes do preparo.",
+        "Mexa o gin e o vermute seco em um mixing glass com gelo cristalino por 25 segundos.",
+        "Coe para a taça congelada."
+      ],
+      "garnish": "Twist de casca de limão-siciliano ou 1 azeitona verde.",
+      "brazilianTwist": "Experimente guarnecer com um picles artesanal de maxixe ou azeitona verde do Sul."
+    },
+    {
+      "id": "gin-basil-smash",
+      "name": "Gin Basil Smash",
+      "school": "Clássicos Internacionais",
+      "era": "Craft Cocktail (2008)",
+      "summary": "Explosão verde e aromática de manjericão fresco macerado com gin e limão-siciliano.",
+      "profiles": ["Herbal", "Cítrico"],
+      "bases": ["Gin"],
+      "technique": "Macerado e Batido",
+      "glass": "Copo Baixo",
+      "ice": "Cubos de gelo",
+      "ingredients": [
+        { "name": "Gin London Dry", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Folhas frescas de manjericão", "amount": 12, "unit": "folhas", "scalable": true },
+        { "name": "Suco de limão-siciliano fresco", "amount": 25, "unit": "ml", "scalable": true },
+        { "name": "Xarope simples (1:1)", "amount": 20, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Coloque as folhas de manjericão e o xarope simples na coqueteleira e macere suavemente para liberar os óleos sem triturar as folhas.",
+        "Adicione o gin, o suco de limão-siciliano e bastante gelo.",
+        "Bata vigorosamente por 15 segundos para obter a cor verde vibrante.",
+        "Faça coagem dupla para um copo baixo com gelo."
+      ],
+      "garnish": "Buquê fresco de manjericão.",
+      "brazilianTwist": "Funciona maravilhosamente com manjericão-roxo ou alfavaca brasileira."
+    },
+    {
+      "id": "last-word",
+      "name": "Last Word",
+      "school": "Clássicos Internacionais",
+      "era": "Pré-Proibição (1915)",
+      "summary": "Quatro ingredientes em partes iguais criando uma sinfonia herbal, cítrica e levemente adocicada.",
+      "profiles": ["Herbal", "Cítrico", "Doce"],
+      "bases": ["Gin"],
+      "technique": "Batido",
+      "glass": "Taça Coupette gelada",
+      "ice": "Sem gelo no serviço",
+      "ingredients": [
+        { "name": "Gin London Dry", "amount": 22.5, "unit": "ml", "scalable": true },
+        { "name": "Chartreuse Verde", "amount": 22.5, "unit": "ml", "scalable": true },
+        { "name": "Licor Maraschino", "amount": 22.5, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-taiti fresco", "amount": 22.5, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Adicione todos os ingredientes em uma coqueteleira com bastante gelo.",
+        "Bata vigorosamente por 12 a 15 segundos.",
+        "Faça coagem dupla para uma taça coupette previamente gelada."
+      ],
+      "garnish": "Cereja ao marasquino no fundo da taça.",
+      "brazilianTwist": "Pode ser adaptado com cachaça branca de alambique no lugar do gin (variação chamada 'Última Palavra')."
+    },
+    {
+      "id": "bees-knees",
+      "name": "Bee's Knees",
+      "school": "Clássicos Internacionais",
+      "era": "Lei Seca / Prohibition (1920)",
+      "summary": "Floral, cítrico e sedoso: gin equilibrado com xarope de mel e limão-siciliano.",
+      "profiles": ["Cítrico", "Doce"],
+      "bases": ["Gin"],
+      "technique": "Batido",
+      "glass": "Taça Coupette gelada",
+      "ice": "Sem gelo no serviço",
+      "ingredients": [
+        { "name": "Gin London Dry ou Botânico", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-siciliano fresco", "amount": 22.5, "unit": "ml", "scalable": true },
+        { "name": "Xarope de mel (2 partes mel : 1 água morna)", "amount": 22.5, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Combine o gin, o suco de limão-siciliano e o xarope de mel na coqueteleira com gelo.",
+        "Bata vigorosamente por 12 segundos até gelar.",
+        "Faça coagem dupla para uma taça coupette resfriada."
+      ],
+      "garnish": "Twist fino de casca de limão-siciliano.",
+      "brazilianTwist": "Use mel de florada de laranjeira ou mel de abelha sem ferrão (jataí/uruçu) para notas florais únicas."
+    },
+    {
+      "id": "mai-tai",
+      "name": "Mai Tai",
+      "school": "Clássicos Internacionais",
+      "era": "Cultura Tiki (1944)",
+      "summary": "Clássico Tiki complexo e amendoado: rum envelhecido, curaçau de laranja, limão e orgeat.",
+      "profiles": ["Tropical/Frutado", "Cítrico", "Amadeirado"],
+      "bases": ["Rum"],
+      "technique": "Batido",
+      "glass": "Copo Baixo / Caneca Tiki",
+      "ice": "Gelo triturado ou cubos pequenos",
+      "ingredients": [
+        { "name": "Rum envelhecido (Jamaicano / Ouro)", "amount": 60, "unit": "ml", "scalable": true },
+        { "name": "Licor Curaçau de Laranja (Dry Curaçao)", "amount": 15, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-taiti fresco", "amount": 22.5, "unit": "ml", "scalable": true },
+        { "name": "Xarope de amêndoas (Orgeat)", "amount": 15, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Bata todos os ingredientes na coqueteleira com gelo por 12 segundos.",
+        "Despeje em um copo baixo cheio de gelo triturado ou cubos pequenos."
+      ],
+      "garnish": "Meia casca de limão espremida (ilha) e ramo farto de hortelã fresca.",
+      "brazilianTwist": "Substitua o orgeat de amêndoas por um xarope artesanal de castanha-de-caju ou castanha-do-pará."
+    },
+    {
+      "id": "pina-colada",
+      "name": "Piña Colada",
+      "school": "Clássicos Internacionais",
+      "era": "Cultura Tiki / Caribe (1954)",
+      "summary": "Cremosa, doce e solar: o encontro tropical entre rum branco, abacaxi maduro e coco.",
+      "profiles": ["Tropical/Frutado", "Doce"],
+      "bases": ["Rum"],
+      "technique": "Batido ou Liquidificado",
+      "glass": "Taça Furacão (Hurricane) ou Copo Alto",
+      "ice": "Gelo em cubos ou triturado",
+      "ingredients": [
+        { "name": "Rum branco", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Suco de abacaxi fresco", "amount": 90, "unit": "ml", "scalable": true },
+        { "name": "Creme de coco (ou leite de coco adoçado)", "amount": 40, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-taiti (para equilíbrio)", "amount": 10, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Adicione todos os ingredientes na coqueteleira com gelo (ou no liquidificador com 1 xícara de gelo).",
+        "Bata vigorosamente até obter textura cremosa e homogênea.",
+        "Sirva em taça alta."
+      ],
+      "garnish": "Triângulo de abacaxi fresco e folha de abacaxi.",
+      "brazilianTwist": "Aproxima-se diretamente das batidas brasileiras de coco com abacaxi quando feita com cachaça branca."
+    },
+    {
+      "id": "white-russian",
+      "name": "White Russian",
+      "school": "Clássicos Internacionais",
+      "era": "Era Disco / Anos 1970",
+      "summary": "Sobremesa líquida aveludada combinando vodca, licor de café torrado e creme de leite fresco.",
+      "profiles": ["Doce"],
+      "bases": ["Vodca"],
+      "technique": "Montado no copo",
+      "glass": "Copo Baixo (Old Fashioned)",
+      "ice": "Cubos de gelo",
+      "ingredients": [
+        { "name": "Vodca", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Licor de café", "amount": 25, "unit": "ml", "scalable": true },
+        { "name": "Creme de leite fresco levemente batido", "amount": 30, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Encha um copo baixo com cubos de gelo.",
+        "Adicione a vodca e o licor de café e mexa suavemente.",
+        "Despeje o creme de leite fresco lentamente sobre as costas de uma colher para criar efeito marmorizado."
+      ],
+      "garnish": "Grãos de café torrado ou leve raspagem de noz-moscada.",
+      "brazilianTwist": "Use licor artesanal de café especial brasileiro (Cerrado Mineiro ou Mogiana)."
+    },
+    {
+      "id": "espresso-martini",
+      "name": "Espresso Martini",
+      "school": "Clássicos Internacionais",
+      "era": "Anos 1980 / Craft Cocktail",
+      "summary": "Intenso, aromático e estimulante: café espresso recém-extraído batido com vodca e licor de café.",
+      "profiles": ["Doce", "Amargo"],
+      "bases": ["Vodca"],
+      "technique": "Batido vigorosamente (Hard Shake)",
+      "glass": "Taça Martini ou Coupette gelada",
+      "ice": "Sem gelo no serviço",
+      "ingredients": [
+        { "name": "Vodca", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Café espresso fresco (já resfriado)", "amount": 30, "unit": "ml", "scalable": true },
+        { "name": "Licor de café", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Xarope simples (1:1)", "amount": 10, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Extraia o café espresso e deixe esfriar por 1 minuto para não derreter excessivamente o gelo.",
+        "Adicione todos os ingredientes na coqueteleira com bastante gelo duro.",
+        "Bata com muita força por 15 segundos para formar a crema densa.",
+        "Faça coagem dupla para uma taça gelada."
+      ],
+      "garnish": "3 grãos de café torrado dispostos sobre a espuma.",
+      "brazilianTwist": "Substitua metade da vodca por cachaça envelhecida em carvalho para notas de chocolate e baunilha."
+    },
+    {
+      "id": "sidecar",
+      "name": "Sidecar",
+      "school": "Clássicos Internacionais",
+      "era": "Lei Seca / Paris (Anos 1920)",
+      "summary": "Sofisticado e cítrico-amadeirado: conhaque, licor de laranja e limão-siciliano com borda de açúcar.",
+      "profiles": ["Cítrico", "Amadeirado"],
+      "bases": ["Conhaque"],
+      "technique": "Batido",
+      "glass": "Taça Coupette com meia borda de açúcar",
+      "ice": "Sem gelo no serviço",
+      "ingredients": [
+        { "name": "Conhaque (Cognac VSOP ou Brandy)", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Licor de laranja (Cointreau / Triple Sec)", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-siciliano fresco", "amount": 20, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Passe uma fatia de limão na metade externa da borda de uma taça coupette e encoste em açúcar fino.",
+        "Bata o conhaque, o licor de laranja e o suco de limão-siciliano na coqueteleira com gelo por 12 segundos.",
+        "Faça coagem dupla para a taça preparada."
+      ],
+      "garnish": "Twist fino de casca de laranja.",
+      "brazilianTwist": "Pode ser reinterpretado com cachaça extra-premium envelhecida em carvalho francês."
+    },
+    {
+      "id": "moscow-mule-brasileira",
+      "name": "Moscow Mule à Brasileira",
+      "school": "Escola Brasileira / Boteco",
+      "era": "Releitura Brasileira (Anos 2010)",
+      "summary": "Versão consagrada nos bares brasileiros com espuma cremosa de gengibre coroando vodca e limão.",
+      "profiles": ["Cítrico", "Doce"],
+      "bases": ["Vodca"],
+      "technique": "Montado + Espuma de Sifão",
+      "glass": "Caneca de Cobre ou Copo Baixo",
+      "ice": "Gelo em cubos ou triturado",
+      "ingredients": [
+        { "name": "Vodca", "amount": 50, "unit": "ml", "scalable": true },
+        { "name": "Suco de limão-taiti fresco", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Xarope de gengibre concentrado", "amount": 20, "unit": "ml", "scalable": true },
+        { "name": "Água com gás", "amount": 40, "unit": "ml", "scalable": true },
+        { "name": "Espuma cremosa de gengibre (para finalizar)", "amount": 40, "unit": "ml", "scalable": true }
+      ],
+      "steps": [
+        "Em uma caneca gelada com cubos de gelo, adicione a vodca, o suco de limão-taiti e o xarope de gengibre.",
+        "Misture bem com colher bailarina e adicione a água com gás.",
+        "Complete o topo da caneca com uma camada generosa de espuma de gengibre."
+      ],
+      "garnish": "Raspas de limão-taiti ou gengibre fresco sobre a espuma.",
+      "brazilianTwist": "A adição da espuma aerada de gengibre é uma assinatura criada pela coquetelaria brasileira."
+    }
+  ]
+}

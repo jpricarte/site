@@ -1,0 +1,31 @@
+<html>
+    <head>
+        <title>Gerador de π</title>
+    </head>
+
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <script src="./calculate_pi.js"></script>
+
+    <h1>Gerador de número π</h1>
+
+    <p>
+        Você já esqueceu o valor de π e teve que recalcular ele do zero?
+        Seus problemas acabaram.
+    </p>
+    <p>
+        Com nossa ferramenta, você pode gerar o número π com a precisão que você deseja,
+        usando fórmulas matemáticas comprovadamente convergentes.
+        Basta selecionar o intervalo desejado entre as iterações e o método desejado.
+    </p>
+
+    <h1 id="pi-value">π = Indefinido</h1>
+    <h2 id="iteration-value">Iterações: 0</h2>
+    <button id="liebniz-button" onclick="use_liebniz();">Calcular por Liebniz</button>
+    <button id="newton-button" onclick="use_newton();">Calcular por Newton</button>
+    <br>
+    <form>
+        <label for="interval">Intervalo entre iterações</label>
+        <input type="range" id="interval-range" name="interval" min="10" max="1000" value="500" oninput="intervalOutput.value = this.value + 'ms'">
+        <output id="intervalOutput" for="interval">500 ms</output>
+    </form>
+</html>

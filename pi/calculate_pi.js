@@ -42,6 +42,11 @@ var limit_interval = null;
 function update_interval(multiplier = 1, limit_operations=null) {
     if (interval) {
         clearInterval(interval);
+        interval = null;
+    }
+    if (limit_interval) {
+        clearInterval(limit_interval);
+        limit_interval = null;
     }
     
     var myInterval = document.getElementById("interval-range").value;
@@ -51,11 +56,10 @@ function update_interval(multiplier = 1, limit_operations=null) {
         limit_interval = setInterval(() => {
             if (current_iteration >= iterations_limit) {
                 clearInterval(interval);
+                clearInterval(limit_interval);
+                alert("Para maior precisão, use o plano Premium! Caso contrário, você estará limitado a 5 iterações.")
             }
         }, myInterval);
-    }
-    else {
-        clearInterval(limit_interval);
     }
 
     interval = setInterval(update_pi_interface, multiplier * myInterval);
@@ -85,7 +89,6 @@ function use_binary_digits() {
     current_iteration = 0;
     constant_multiplier = 1;
     current_function = binary_digits;
-    alert("Você deve ter uma conta premium para usar esse modelo. Caso contrário, você tem apenas 5 iterações!")
     alert("Por ser uma conta gratuita, o tempo entre iterações nesse modelo será 100x maior que o tempo inserido.")
     update_interval(100, 5);
 }

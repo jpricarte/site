@@ -9,6 +9,13 @@ function newton(curr_partial_val, iteration) {
         ( (-1) ** ((iteration**2 - iteration)/2) / (2*iteration + 1))
 }
 
+function binary_digits(current_partial_val, iteration) {
+    var p1 = 2 / (4 * iteration + 1)
+    var p2 = 2 / (4 * iteration + 2)
+    var p3 = 1 / (4 * iteration + 3)
+    return current_partial_val + (((-1) ** iteration) / (4 ** iteration)) * (p1+p2+p3)
+}
+
 // Generalizations
 
 function doNothing() {}
@@ -29,12 +36,29 @@ function increase_precision() {
 
 var interval = null;
 
-function update_interval() {
-    if (interval)
-            clearInterval(interval);
+var iterations_limit=0;
+var limit_interval = null;
+
+function update_interval(multiplier = 1, limit_operations=null) {
+    if (interval) {
+        clearInterval(interval);
+    }
     
     var myInterval = document.getElementById("interval-range").value;
-    interval = setInterval(update_pi_interface, myInterval);
+
+    if (limit_operations) {
+        iterations_limit = limit_operations;
+        limit_interval = setInterval(() => {
+            if (current_iteration >= iterations_limit) {
+                clearInterval(interval);
+            }
+        }, myInterval);
+    }
+    else {
+        clearInterval(limit_interval);
+    }
+
+    interval = setInterval(update_pi_interface, multiplier * myInterval);
 }
 
 function use_liebniz() {
@@ -53,6 +77,17 @@ function use_newton() {
     constant_multiplier = 2 * Math.sqrt(2);
     current_function = newton;
     update_interval();
+}
+
+function use_binary_digits() {
+    current_pi_partial = 0;
+    current_pi = 0;
+    current_iteration = 0;
+    constant_multiplier = 1;
+    current_function = binary_digits;
+    alert("Você deve ter uma conta premium para usar esse modelo. Caso contrário, você tem apenas 5 iterações!")
+    alert("Por ser uma conta gratuita, o tempo entre iterações nesse modelo será 100x maior que o tempo inserido.")
+    update_interval(100, 5);
 }
 
 // Callable function
